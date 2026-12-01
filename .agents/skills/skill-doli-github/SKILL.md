@@ -10,7 +10,7 @@ user-invocable: true
 # Skill: Handle Dolibarr GitHub issues and pull requests
 
 Repository: Use the same GitHub repository than the one of the project. Replace 'MyRepo/project' in this file with the correct value.
-Default branch: `develop`. Stable branches are named `NN.0` (e.g. `21.0`).
+Default branch: `master`. Stable branches, if any, are named `x.y`; modules are released with tags named `<module>_x.y.z` (e.g. `google_7.0.0`).
 
 
 ## Rules
@@ -29,7 +29,7 @@ Default branch: `develop`. Stable branches are named `NN.0` (e.g. `21.0`).
 
 - PR title/description prefixed with `FIX`, `CLOSE`, `NEW`, `UXUI`, `PERF`, `QUAL`
   (uppercase = goes into the ChangeLog, lowercase = does not). Security PRs use `SEC`.
-- A bugfix targets the oldest affected stable branch; a new feature targets `develop`.
+- A bugfix targets the oldest affected stable branch (if any, else `master`); a new feature targets `master`.
 - The contributor must fix any CI error and any conflict, even outside their own lines (solidarity
   principle). There is a daily PR quota per user (check `Check PR quota per user`, workflow
   `ci-on-pull-checkprquota.yml`).
@@ -79,7 +79,7 @@ gh api -X PUT repos/MyRepo/project/pulls/IDOfPR/update-branch -f expected_head_s
 1. `gh issue view N --comments`; identify the version, the module and the steps to reproduce.
 2. Look for duplicates (`gh issue list --search`, `gh pr list --search`, with `--state all`).
 3. Find the related code in the local repository (`htdocs/<module>/...`) and check whether the bug
-   still exists on `develop` and on the stable branch reported.
+   still exists on `master` (and on the stable branch reported, if any).
 4. Report to the user: diagnosis, files/lines involved, target branch for a fix, suggested labels
    and, if useful, a draft answer in English.
 5. If the issue is a duplicate, close it with a comment.
@@ -97,7 +97,7 @@ gh api -X PUT repos/MyRepo/project/pulls/IDOfPR/update-branch -f expected_head_s
    the draft review in English to publish if the user approves.
 
 ### Fix an issue yourself
-1. Start from the right branch (`git fetch`, then branch from `origin/NN.0` or `develop`).
+1. Start from the right branch (`git fetch`, then branch from `origin/master`, or `origin/x.y` for a fix on a stable branch).
 2. Fix, then run the relevant local checks (`php -l`, phpstan/phpcs if available, and the
    `skill-doli-test-*` skills when tests apply).
 3. Commit with a prefix (`FIX #N ...`); push and `gh pr create` only after approval, following
