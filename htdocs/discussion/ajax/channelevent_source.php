@@ -128,10 +128,16 @@ ob_implicit_flush();
 
 $discussioncachename = getDolGlobalString("DISCUSSION_CACHE_NAME_PREFIX", 'DISCUSSION_CACHE_CHANNEL')."_".((int) $channelid) ;
 $lastdateverification = dol_now();
-$userarray = array();
+$userarray = '[]';
+// Bounded lifetime: each connection holds a PHP worker, the browser reconnects automatically when the stream ends
+$sseloopstart = dol_now();
+$sseloopmaxlifetime = getDolGlobalInt("DISCUSSION_SSE_MAX_LIFETIME", 300);
 session_write_close();
 while (true) {
 	if (connection_aborted()) {
+		break;
+	}
+	if ((dol_now() - $sseloopstart) > $sseloopmaxlifetime) {
 		break;
 	}
 	$channel->channelConnectedUser($user, 1);
@@ -140,12 +146,13 @@ while (true) {
 	$connAbortedStr = connection_aborted() ? "YES" : "NO";
 	$now = dol_now();
 
+	$error = 0; // Reset the cache error flag at each iteration
 	$data = dol_getcache($discussioncachename, 1);
 	if (!empty($data) && $data < 0) {
 		$error++;
 	}
 	$msg = "";
-	$userarray = array();
+	$userarray = '[]';
 	if ($error) {
 		$msg .= "'Failed to get cache'";
 	} else {

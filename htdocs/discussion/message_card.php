@@ -172,6 +172,22 @@ if (!isModEnabled($object->module)) {
 if (!$permissiontoread) {
 	accessforbidden();
 }
+// Object-level check: a message is only accessible if its channel is public or the user is a contact of the channel
+if (!empty($object->id)) {
+	dol_include_once('/discussion/class/channel.class.php');
+	$tmpchannel = new Channel($db);
+	$ischannelcontact = 0;
+	if (!empty($object->fk_discussion_channel) && $tmpchannel->fetch($object->fk_discussion_channel) > 0) {
+		$ischannelcontact = $tmpchannel->isChannelContact($user->id);
+	}
+	if (!empty($tmpchannel->private) && $ischannelcontact <= 0) {
+		accessforbidden($langs->trans('DiscussionErrorMessageOfPrivateChannel'));
+	}
+	// A message can only be deleted by a contact of its channel (channel admins are contacts too)
+	if ($action == 'confirm_delete' && $ischannelcontact <= 0) {
+		accessforbidden($langs->trans('DiscussionErrorDeleteMessageNotAllowed'));
+	}
+}
 
 $error = 0;
 
