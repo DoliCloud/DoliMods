@@ -161,6 +161,10 @@ if (empty($reshook)) {
 }
 
 if ($action == 'addmessage') {
+	// Posting a message requires the write permission and to be a contact of a validated channel
+	if (!$permissiontoadd || empty($object->id) || $object->status != $object::STATUS_VALIDATED) {
+		accessforbidden('You are not allowed to post a message in this channel');
+	}
 	$message = GETPOST('channelmessage');
 	if ($message == "") {
 		setEventMessages($langs->trans('ErrorFieldRequired', $langs->transnoentitiesnoconv('Message')), null, 'errors');
@@ -168,7 +172,7 @@ if ($action == 'addmessage') {
 	}
 	if (!$error) {
 		$chanmessage = new Message($db);
-		$chanmessage->message = $db->escape($message);
+		$chanmessage->message = $message; // create() escapes values when building the SQL
 		$chanmessage->fk_discussion_channel = ((int) $id);
 		$result = $chanmessage->create($user);
 	}
@@ -281,7 +285,7 @@ if ($id > 0 || !empty($ref)) {
 		}
 		print '<div class="timeline-body wordbreak small">';
 		print '<div class="'.($selfuser == 1 ? 'right' : '').'">';
-		print $obj->message;
+		print dol_escape_htmltag($obj->message, 1, 1); // Plain text messages, keep line breaks
 		print '</div>';
 		print '</div>';
 		print '</div>';
@@ -306,6 +310,7 @@ if ($id > 0 || !empty($ref)) {
 	print '<div class="fichecenter discussion-input">';
 	print '<form action="'.$_SERVER["PHP_SELF"].'?id='.((int) $id).'" method="POST">';
 	print '<input type="hidden" name="action" value="addmessage">';
+	print '<input type="hidden" name="token" value="'.newToken().'">';
 
 	// Textarea and send button into a single rounded box, like the AI assistant (see css/discussion_messages.css)
 	print '<div class="discussion-input-pill">';

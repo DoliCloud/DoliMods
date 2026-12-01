@@ -270,6 +270,24 @@ if (empty($reshook)) {
 	$objectclass = 'Message';
 	$objectlabel = 'Message';
 	$uploaddir = $conf->discussion->dir_output;
+	// Check that all selected messages belong to a channel accessible by the user (public, or private with user as contact)
+	if (!empty($toselect)) {
+		$sqlforcheck = "SELECT COUNT(*) as nb FROM ".MAIN_DB_PREFIX.$object->table_element." as t";
+		$sqlforcheck .= " INNER JOIN ".MAIN_DB_PREFIX."discussion_channel as c ON c.rowid = t.fk_discussion_channel";
+		$sqlforcheck .= " WHERE t.rowid IN (".$db->sanitize(implode(',', array_map('intval', $toselect))).")";
+		$sqlforcheck .= " AND c.private = 1";
+		$sqlforcheck .= " AND NOT EXISTS (SELECT s.rowid FROM ".MAIN_DB_PREFIX."element_contact as s";
+		$sqlforcheck .= " INNER JOIN ".MAIN_DB_PREFIX."c_type_contact as tc ON s.fk_c_type_contact = tc.rowid";
+		$sqlforcheck .= " WHERE s.element_id = c.rowid AND s.fk_socpeople = ".((int) $user->id)." AND tc.element = 'channel')";
+		$resqlcheck = $db->query($sqlforcheck);
+		if ($resqlcheck) {
+			$objcheck = $db->fetch_object($resqlcheck);
+			if (!empty($objcheck->nb)) {
+				accessforbidden('Some selected messages belong to a private channel you are not a contact of');
+			}
+			$db->free($resqlcheck);
+		}
+	}
 	include DOL_DOCUMENT_ROOT.'/core/actions_massactions.inc.php';
 
 	// You can add more action here
@@ -313,6 +331,7 @@ $sqlfields = $sql; // $sql fields to remove for count total
 
 $sql .= " FROM ".MAIN_DB_PREFIX.$object->table_element." as t";
 //$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."anothertable as rc ON rc.parent = t.rowid";
+$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."discussion_channel as c ON c.rowid = t.fk_discussion_channel";
 if (isset($extrafields->attributes[$object->table_element]['label']) && is_array($extrafields->attributes[$object->table_element]['label']) && count($extrafields->attributes[$object->table_element]['label'])) {
 	$sql .= " LEFT JOIN ".MAIN_DB_PREFIX.$object->table_element."_extrafields as ef on (t.rowid = ef.fk_object)";
 }
@@ -325,6 +344,13 @@ if ($object->ismultientitymanaged == 1) {
 } else {
 	$sql .= " WHERE 1 = 1";
 }
+
+// With the read permission, everybody can read the messages of public channels (private = 0),
+// the messages of private channels (private = 1) are reserved to the channel contacts
+$sql .= " AND ( c.private = 0 OR EXISTS (SELECT s.rowid FROM ".MAIN_DB_PREFIX."element_contact as s";
+$sql .= " INNER JOIN ".MAIN_DB_PREFIX."c_type_contact as tc ON s.fk_c_type_contact = tc.rowid";
+$sql .= " WHERE s.element_id = c.rowid AND s.fk_socpeople = ".((int) $user->id)." AND tc.element = 'channel'))";
+
 foreach ($search as $key => $val) {
 	if (array_key_exists($key, $object->fields)) {
 		if ($key == 'status' && $search[$key] == -1) {

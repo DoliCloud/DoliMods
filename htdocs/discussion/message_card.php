@@ -172,6 +172,16 @@ if (!isModEnabled($object->module)) {
 if (!$permissiontoread) {
 	accessforbidden();
 }
+// Object-level check: a message is only accessible if its channel is public or the user is a contact of the channel
+if (!empty($object->id) && !empty($object->fk_discussion_channel)) {
+	dol_include_once('/discussion/class/channel.class.php');
+	$tmpchannel = new Channel($db);
+	if ($tmpchannel->fetch($object->fk_discussion_channel) > 0 && !empty($tmpchannel->private)) {
+		if (!$tmpchannel->isChannelContact($user->id)) {
+			accessforbidden('Message belongs to a private channel you are not a contact of');
+		}
+	}
+}
 
 $error = 0;
 
