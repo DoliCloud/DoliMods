@@ -457,6 +457,13 @@ class Message extends CommonObject
 	 */
 	public function delete(User $user, $notrigger = 0)
 	{
+		// A message can only be deleted by a contact of its channel (channel admins are contacts too)
+		dol_include_once('/discussion/class/channel.class.php');
+		$channel = new Channel($this->db);
+		if ($channel->fetch($this->fk_discussion_channel) <= 0 || !$channel->isChannelContact($user->id)) {
+			$this->error = 'ErrorDeleteNotAllowed';
+			return -1;
+		}
 		return $this->deleteCommon($user, $notrigger);
 		//return $this->deleteCommon($user, $notrigger, 1);
 	}
