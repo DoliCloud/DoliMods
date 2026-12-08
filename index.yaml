@@ -14,7 +14,7 @@ packages:
     created_at: '2023-11-02'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/alumni'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/alumni'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -47,10 +47,10 @@ packages:
     created_at: '2008-03-10'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/awstats'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/awstats'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/awstats/img/awstats.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/awstats/img/awstats.png'
     current_version: "3.4"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -80,7 +80,7 @@ packages:
     created_at: '2017-01-12'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/billedonorders'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/billedonorders'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -113,10 +113,10 @@ packages:
     created_at: '2009-02-23'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/bittorrent'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/bittorrent'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/bittorrent/img/bittorrent.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/bittorrent/img/bittorrent.png'
     current_version: "3.4.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -146,10 +146,10 @@ packages:
     created_at: '2011-05-18'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/concatpdf'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/concatpdf'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/concatpdf/img/concatpdf.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/concatpdf/img/concatpdf.png'
     current_version: "6.0.4"
     dolibarrmin: "20.0"
     dolibarrmax: "24.0"
@@ -179,7 +179,7 @@ packages:
     created_at: '2025-06-24'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/discussion'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/discussion'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -212,7 +212,7 @@ packages:
     created_at: '2012-02-22'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/dolicloud'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/dolicloud'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -245,7 +245,7 @@ packages:
     created_at: '2013-12-08'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/ecotaxdeee'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ecotaxdeee'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -278,10 +278,10 @@ packages:
     created_at: '2016-03-29'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/externalbackup'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/externalbackup'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/externalbackup/img/externalbackup.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/externalbackup/img/externalbackup.png'
     current_version: "4.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -311,10 +311,10 @@ packages:
     created_at: '2022-03-10'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/facturxutil'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/facturxutil'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/facturxutil/img/facturxutil.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/facturxutil/img/facturxutil.png'
     current_version: "1.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -344,10 +344,10 @@ packages:
     created_at: '2010-08-18'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/filemanager'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/filemanager'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/filemanager/img/object_filemanager.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/filemanager/img/object_filemanager.png'
     current_version: "6.0.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -377,7 +377,7 @@ packages:
     created_at: '2016-02-16'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/form'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/form'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -410,10 +410,10 @@ packages:
     created_at: '2008-03-09'
     last_updated_at: "2026-10-28"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/google'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/google'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/google/img/google.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/google/img/google.png'
     current_version: "7.0.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -443,10 +443,10 @@ packages:
     created_at: '2019-05-21'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/ifttt'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ifttt'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/ifttt/img/object_ifttt.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/ifttt/img/object_ifttt.png'
     current_version: "1.0"
     dolibarrmin: ""
     dolibarrmax: "24.0"
@@ -476,7 +476,7 @@ packages:
     created_at: '2014-10-16'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/ipphone'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ipphone'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -509,7 +509,7 @@ packages:
     created_at: '2010-05-08'
     last_updated_at: "2026-10-26"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/memcached'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/memcached'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -542,7 +542,7 @@ packages:
     created_at: '2011-01-22'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/monitoring'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/monitoring'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -575,7 +575,7 @@ packages:
     created_at: '2012-03-01'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/moretemplates'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/moretemplates'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -608,7 +608,7 @@ packages:
     created_at: '2019-03-01'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/mywidgets'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/mywidgets'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -641,10 +641,10 @@ packages:
     created_at: '2019-07-18'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/netatmo'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/netatmo'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/netatmo/img/netatmo.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/netatmo/img/netatmo.png'
     current_version: "1.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -674,7 +674,7 @@ packages:
     created_at: '2010-08-09'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/numberingpack'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/numberingpack'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -707,10 +707,10 @@ packages:
     created_at: '2011-03-03'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/numberwords'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/numberwords'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/numberwords/img/numberwords.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/numberwords/img/numberwords.png'
     current_version: "5.0.4"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -740,10 +740,10 @@ packages:
     created_at: '2012-04-04'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/openstreetmap'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/openstreetmap'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/openstreetmap/img/object_openstreetmap.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/openstreetmap/img/object_openstreetmap.png'
     current_version: "3.4"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -773,10 +773,10 @@ packages:
     created_at: '2010-12-04'
     last_updated_at: "2026-10-19"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/ovh'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ovh'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/ovh/img/ovh.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/ovh/img/ovh.png'
     current_version: "5.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -806,10 +806,10 @@ packages:
     created_at: '2024-11-27'
     last_updated_at: "2026-10-23"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/payplugdolicloud'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/payplugdolicloud'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/payplugdolicloud/img/object_payplugdolicloud.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/payplugdolicloud/img/object_payplugdolicloud.png'
     current_version: "1.0"
     dolibarrmin: "21.0"
     dolibarrmax: "24.0"
@@ -839,7 +839,7 @@ packages:
     created_at: '2010-07-19'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/phpsysinfo'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/phpsysinfo'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -872,7 +872,7 @@ packages:
     created_at: '2010-06-04'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/pibarcode'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/pibarcode'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -905,10 +905,10 @@ packages:
     created_at: '2019-03-29'
     last_updated_at: "2026-10-13"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/prestashopget'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/prestashopget'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/prestashopget/img/prestashopget.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/prestashopget/img/prestashopget.png'
     current_version: "1.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -938,10 +938,10 @@ packages:
     created_at: '2019-06-06'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/revertinvoice'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/revertinvoice'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/revertinvoice/img/revertinvoice.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/revertinvoice/img/revertinvoice.png'
     current_version: "1.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -971,7 +971,7 @@ packages:
     created_at: '2022-01-18'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/saftpt'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/saftpt'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -1004,10 +1004,10 @@ packages:
     created_at: '2010-11-13'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/scanner'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/scanner'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/scanner/img/scanner.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/scanner/img/scanner.png'
     current_version: "3.4"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -1037,10 +1037,10 @@ packages:
     created_at: '2013-02-23'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/selectbank'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/selectbank'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/selectbank/img/selectbank.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/selectbank/img/selectbank.png'
     current_version: "3.7.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -1070,10 +1070,10 @@ packages:
     created_at: '2017-10-13'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/sendgrid'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/sendgrid'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/sendgrid/img/object_sendgrid.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/sendgrid/img/object_sendgrid.png'
     current_version: "development"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -1103,10 +1103,10 @@ packages:
     created_at: '2012-01-15'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/skincoloreditor'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/skincoloreditor'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/skincoloreditor/img/object_skincoloreditor.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/skincoloreditor/img/object_skincoloreditor.png'
     current_version: "deprecated"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -1136,10 +1136,10 @@ packages:
     created_at: '2024-10-30'
     last_updated_at: "2026-10-22"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/stancerdolicloud'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/stancerdolicloud'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/stancerdolicloud/img/object_stancerdolicloud.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/stancerdolicloud/img/object_stancerdolicloud.png'
     current_version: "1.0"
     dolibarrmin: "21.0"
     dolibarrmax: "24.0"
@@ -1169,7 +1169,7 @@ packages:
     created_at: '2010-07-28'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/submiteverywhere'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/submiteverywhere'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -1202,10 +1202,10 @@ packages:
     created_at: '2017-10-13'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/tawkto'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/tawkto'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/tawkto/img/object_tawkto.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/tawkto/img/object_tawkto.png'
     current_version: "1.0.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
@@ -1235,7 +1235,7 @@ packages:
     created_at: '2013-07-18'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/themespack'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/themespack'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -1268,7 +1268,7 @@ packages:
     created_at: '2012-02-29'
     last_updated_at: "2026-10-12"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/tvacerfa'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/tvacerfa'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
@@ -1301,10 +1301,10 @@ packages:
     created_at: '2011-03-03'
     last_updated_at: "2026-10-18"
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/zipautofillfr'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/zipautofillfr'
     git-branch: 'master'
     git-system: 'github'
-    cover: 'https://raw.githubusercontent.com/DoliCloud/dolimods/master/htdocs/zipautofillfr/img/zipautofillfr.png'
+    cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/zipautofillfr/img/zipautofillfr.png'
     current_version: "12.0"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"

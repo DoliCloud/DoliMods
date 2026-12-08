@@ -15,7 +15,7 @@ packages:
     created_at: '2026-11-12'
     last_updated_at: 'auto'
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/autoblog'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/autoblog'
     git-branch: 'master'
     git-system: 'github'
     cover: ''

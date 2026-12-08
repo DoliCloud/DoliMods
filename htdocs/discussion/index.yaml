@@ -15,7 +15,7 @@ packages:
     created_at: '2025-06-24'
     last_updated_at: 'auto'
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/discussion'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/discussion'
     git-branch: 'master'
     git-system: 'github'
     cover: ''

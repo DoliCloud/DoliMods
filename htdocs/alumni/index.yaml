@@ -15,7 +15,7 @@ packages:
     created_at: '2023-11-02'
     last_updated_at: 'auto'
     category: ''
-    git: 'https://github.com/DoliCloud/dolimods/tree/master/htdocs/alumni'
+    git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/alumni'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
