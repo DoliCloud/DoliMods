@@ -1,0 +1,47 @@
+# Translation file
+
+#
+# Generic
+#
+
+# Module label 'ModuleDolecommerceName'
+ModuleDolecommerceName = Dolecommerce
+# Module description 'ModuleDolecommerceDesc'
+ModuleDolecommerceDesc = Dolecommerce description
+
+#
+# Admin page
+#
+DolecommerceSetup = Dolecommerce setup
+Settings = Settings
+DolecommerceSetupPage = Dolecommerce setup page
+NewSection=New section
+DOLECOMMERCE_MYPARAM1 = My param 1
+DOLECOMMERCE_MYPARAM1Tooltip = My param 1 tooltip
+DOLECOMMERCE_MYPARAM2=My param 2
+DOLECOMMERCE_MYPARAM2Tooltip=My param 2 tooltip
+
+
+#
+# About page
+#
+About = About
+DolecommerceAbout = About Dolecommerce
+DolecommerceAboutPage = Dolecommerce about page
+
+#
+# Sample page
+#
+DolecommerceArea = Home Dolecommerce
+MyPageName = My page name
+
+#
+# Lines of objects
+#
+ErrorAddOrModifyLineNotAllowedByObjectStatus = Adding or modifying a line is not allowed by current object status
+
+#
+# Sample widget
+#
+MyWidget = My widget
+MyWidgetDescription = My widget description
