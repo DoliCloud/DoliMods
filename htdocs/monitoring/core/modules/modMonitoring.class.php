@@ -127,6 +127,7 @@ class modMonitoring extends DolibarrModules
 		$this->menu[$r]=array(   'fk_menu'=>0,            // Put 0 if this is a top menu
 								  'type'=>'top',          // This is a Top menu entry
 								  'titre'=>'Monitoring',
+								  'prefix' => img_picto('', $this->picto, 'class="pictofixedwidth valignmiddle"'),
 								  'mainmenu'=>'monitoring',
 								  'url'=>'/monitoring/index.php',
 								  'langs'=>'monitoring@monitoring',  // Lang file to use (without .lang) by module. File must be in langs/code_CODE/ directory.
