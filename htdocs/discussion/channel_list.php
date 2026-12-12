@@ -268,6 +268,23 @@ if (empty($reshook)) {
 	$objectclass = 'Channel';
 	$objectlabel = 'Channel';
 	$uploaddir = $conf->discussion->dir_output;
+	// Check that all selected channels are accessible by the user (public, or private with user as contact)
+	if (!empty($toselect)) {
+		$sqlforcheck = "SELECT COUNT(*) as nb FROM ".MAIN_DB_PREFIX.$object->table_element." as t";
+		$sqlforcheck .= " WHERE t.rowid IN (".$db->sanitize(implode(',', array_map('intval', $toselect))).")";
+		$sqlforcheck .= " AND t.private = 1";
+		$sqlforcheck .= " AND NOT EXISTS (SELECT s.rowid FROM ".MAIN_DB_PREFIX."element_contact as s";
+		$sqlforcheck .= " INNER JOIN ".MAIN_DB_PREFIX."c_type_contact as tc ON s.fk_c_type_contact = tc.rowid";
+		$sqlforcheck .= " WHERE s.element_id = t.rowid AND s.fk_socpeople = ".((int) $user->id)." AND tc.element = 'channel')";
+		$resqlcheck = $db->query($sqlforcheck);
+		if ($resqlcheck) {
+			$objcheck = $db->fetch_object($resqlcheck);
+			if (!empty($objcheck->nb)) {
+				accessforbidden($langs->trans('DiscussionErrorSelectedPrivateChannels'));
+			}
+			$db->free($resqlcheck);
+		}
+	}
 	include DOL_DOCUMENT_ROOT.'/core/actions_massactions.inc.php';
 
 	// You can add more action here
