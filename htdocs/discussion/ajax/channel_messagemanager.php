@@ -117,7 +117,7 @@ if ($action == 'addmessage') {
 	if (!$error) {
 		$discussioncachename = getDolGlobalString("DISCUSSION_CACHE_NAME_PREFIX", 'DISCUSSION_CACHE_CHANNEL')."_".((int) $channelid) ;
 		$now = dol_now();
-		$chanmessage->message = $db->escape($message);
+		$chanmessage->message = $message; // create() escapes values when building the SQL
 		$chanmessage->fk_discussion_channel = ((int) $channelid);
 		$result = $chanmessage->create($user);
 		if ($result <= 0) {
@@ -135,10 +135,10 @@ if ($action == 'addmessage') {
 				$newmsg = new stdClass();
 				$newmsg->id = (int) $result;
 				$newmsg->userid = (int) $userid;
-				$newmsg->firstname = $db->escape($user->firstname);
+				$newmsg->firstname = $user->firstname;
 				$newmsg->datec = (int) $now;
 				$newmsg->datec_text = dol_print_date($now, "dayhourtext");
-				$newmsg->message = $db->escape($message);
+				$newmsg->message = $message; // Cache data is rendered by the client with .text()
 
 				if (empty($data)) {
 					$msgarray = array();

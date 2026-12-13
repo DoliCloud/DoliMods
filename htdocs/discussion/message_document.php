@@ -160,6 +160,21 @@ if (empty($object->id)) {
 	accessforbidden();
 }
 
+// Object-level check: documents of a message follow the channel visibility rules
+// (public channel readable by everybody, private channel reserved to its contacts, uploads reserved to contacts)
+dol_include_once('/discussion/class/channel.class.php');
+$tmpchannel = new Channel($db);
+$ischannelcontact = 0;
+if ($tmpchannel->fetch($object->fk_discussion_channel) > 0) {
+	$ischannelcontact = $tmpchannel->isChannelContact($user->id);
+}
+if (empty($ischannelcontact)) {
+	if (!empty($tmpchannel->private)) {
+		accessforbidden($langs->trans('DiscussionErrorMessageOfPrivateChannel'));
+	}
+	$permissiontoadd = 0; // public channel: documents are read-only for non contacts
+}
+
 
 
 /*

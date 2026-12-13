@@ -179,6 +179,10 @@ if (!$permissiontoread) {
 if (!empty($object->id) && !empty($object->private) && !$object->isChannelContact($user->id)) {
 	accessforbidden();
 }
+// Channel structure changes are reserved to channel admins (the UI hides the buttons, this is the server-side guard)
+if (!empty($object->id) && in_array($action, array('update', 'confirm_validate', 'confirm_setdraft', 'confirm_clone', 'confirm_delete')) && !$ischanneladmin) {
+	accessforbidden($langs->trans('DiscussionErrorOnlyChannelAdmins'));
+}
 $error = 0;
 
 

@@ -3209,7 +3209,7 @@ parameters:
 		-
 			message: '#^Variable \$db might not be defined\.$#'
 			identifier: variable.undefined
-			count: 25
+			count: 29
 			path: ../../../htdocs/discussion/channel_list.php
 
 		-
@@ -3629,7 +3629,7 @@ parameters:
 		-
 			message: '#^Variable \$db might not be defined\.$#'
 			identifier: variable.undefined
-			count: 7
+			count: 8
 			path: ../../../htdocs/discussion/message_card.php
 
 		-
@@ -3647,7 +3647,7 @@ parameters:
 		-
 			message: '#^Variable \$user might not be defined\.$#'
 			identifier: variable.undefined
-			count: 7
+			count: 8
 			path: ../../../htdocs/discussion/message_card.php
 
 		-
@@ -3665,7 +3665,7 @@ parameters:
 		-
 			message: '#^Variable \$db might not be defined\.$#'
 			identifier: variable.undefined
-			count: 4
+			count: 5
 			path: ../../../htdocs/discussion/message_document.php
 
 		-
@@ -3683,7 +3683,7 @@ parameters:
 		-
 			message: '#^Variable \$user might not be defined\.$#'
 			identifier: variable.undefined
-			count: 3
+			count: 4
 			path: ../../../htdocs/discussion/message_document.php
 
 		-
@@ -3707,7 +3707,7 @@ parameters:
 		-
 			message: '#^Variable \$db might not be defined\.$#'
 			identifier: variable.undefined
-			count: 24
+			count: 32
 			path: ../../../htdocs/discussion/message_list.php
 
 		-
@@ -3719,7 +3719,7 @@ parameters:
 		-
 			message: '#^Variable \$user might not be defined\.$#'
 			identifier: variable.undefined
-			count: 5
+			count: 8
 			path: ../../../htdocs/discussion/message_list.php
 
 		-
