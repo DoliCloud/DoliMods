@@ -56,7 +56,7 @@ class ActionsBilledOnOrders
 	{
 		global $langs;
 
-		$mode = 'old';
+		$mode = 'new';
 
 		if ($mode != 'old') {
 			if (in_array('orderlist', explode(':', $parameters['context'])) || in_array('supplierorderlist', explode(':', $parameters['context']))) {
@@ -115,22 +115,35 @@ class ActionsBilledOnOrders
 		global $langs;
 		global $param, $sortfield, $sortorder;
 
-		$mode = 'old';
+		$mode = 'new';
 		if ($mode == 'old') {
 			if ($parameters['currentcontext'] == 'orderlist') {
 				$langs->load("billedonorders@billedonorders");
-				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLEDWOTAX'))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledHT"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLED'))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_PAYED'))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AlreadyPaid"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOPAY'))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToPay"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', 'AmongAlreadyCreatedInvoices::-1');
-				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILLEXCLTAX'))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillExclTax"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', '');
-				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILL'))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				// Count each printed column in the title row total, used by the empty list colspan
+				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLEDWOTAX')) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledHT"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLED')) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_PAYED')) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AlreadyPaid"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOPAY')) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToPay"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', 'AmongAlreadyCreatedInvoices::-1');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILLEXCLTAX')) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillExclTax"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', '');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILL')) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
 			}
 			if ($parameters['currentcontext'] == 'supplierorderlist') {
 				$langs->load("billedonorders@billedonorders");
@@ -148,38 +161,54 @@ class ActionsBilledOnOrders
 				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
 			}
 		} else {
-			// Check if fields are selected
-			$selectedfields = is_array($parameters['selectedfields']) ? $parameters['selectedfields'] : array();
-
 			if (in_array('orderlist', explode(':', $parameters['context']))) {
 				$langs->load("billedonorders@billedonorders");
-				if (in_array('billedonorders.billedht', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledHT"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (in_array('billedonorders.billedttc', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (in_array('billedonorders.paid', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AlreadyPaid"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (in_array('billedonorders.remaintopay', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToPay"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', 'AmongAlreadyCreatedInvoices::-1');
-				if (in_array('billedonorders.remaintobillexcltax', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillExclTax"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', '');
-				if (in_array('billedonorders.remaintobill', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				// Count each printed column in the title row total, used by the empty list colspan
+				if (!empty($parameters['arrayfields']['billedonorders.billedht']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledHT"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.billedttc']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.paid']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AlreadyPaid"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.remaintopay']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToPay"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', 'AmongAlreadyCreatedInvoices::-1');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobillexcltax']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillExclTax"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', '');
+					$parameters['totalarray']['nbfield']++;
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobill']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+					$parameters['totalarray']['nbfield']++;
+				}
 			}
 			if (in_array('supplierorderlist', explode(':', $parameters['context']))) {
 				$langs->load("billedonorders@billedonorders");
-				if (in_array('billedonorders.billedht', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledHT"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (in_array('billedonorders.billedttc', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (in_array('billedonorders.paid', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("AlreadyPaid"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
-				if (in_array('billedonorders.remaintopay', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToPay"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', 'AmongAlreadyCreatedInvoices::-1');
-				if (in_array('billedonorders.remaintobillexcltax', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillExclTax"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', '');
-				if (in_array('billedonorders.remaintobill', $selectedfields))
-				print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				if (!empty($parameters['arrayfields']['billedonorders.billedht']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledHT"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.billedttc']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AmountBilledTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.paid']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("AlreadyPaid"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.remaintopay']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToPay"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', 'AmongAlreadyCreatedInvoices::-1');
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobillexcltax']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillExclTax"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ', '');
+				}
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobill']['checked'])) {
+					print_liste_field_titre($langs->transnoentitiesnoconv("RemainderToBillTTC"), $_SERVER["PHP_SELF"], '', '', $param, '', $sortfield, $sortorder, 'right ');
+				}
 			}
 		}
 
@@ -195,7 +224,7 @@ class ActionsBilledOnOrders
 	 */
 	public function printFieldListOption($parameters, &$object)
 	{
-		$mode = 'old';
+		$mode = 'new';
 		if ($mode == 'old') {
 			if ($parameters['currentcontext'] == 'orderlist') {
 				//global $param, $sortfield, $sortorder;
@@ -249,50 +278,47 @@ class ActionsBilledOnOrders
 				}
 			}
 		} else {
-			// Check if fields are selected
-			$selectedfields = is_array($parameters['selectedfields']) ? $parameters['selectedfields'] : array();
-
 			if (in_array('orderlist', explode(':', $parameters['context']))) {
-				if (in_array('billedonorders.billedht', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.billedht']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.billedttc', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.billedttc']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.paid', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.paid']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintopay', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintopay']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintobillexcltax', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobillexcltax']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintobill', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobill']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
 			}
 
 			if (in_array('supplierorderlist', explode(':', $parameters['context']))) {
-				if (in_array('billedonorders.billedht', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.billedht']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.billedttc', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.billedttc']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.paid', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.paid']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintopayexcltax', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintopayexcltax']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintopay', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintopay']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintobillexcltax', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobillexcltax']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
-				if (in_array('billedonorders.remaintobill', $selectedfields)) {
+				if (!empty($parameters['arrayfields']['billedonorders.remaintobill']['checked'])) {
 					print '<td class="liste_titre" align="right"></td>';
 				}
 			}
@@ -371,7 +397,7 @@ class ActionsBilledOnOrders
 			$remaintobillexcltax = price2num($parameters['obj']->total_ht - $billedht, 'MT');
 			$remaintobill = price2num($parameters['obj']->total_ttc - $billedttc, 'MT');
 
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLEDWOTAX')) {
+			if (!empty($parameters['arrayfields']['billedonorders.billedht']['checked'])) {
 				print '<td class="right nowraponall">'.($billedht ? price($billedht) : '');
 				if ($billedht && $parameters['obj']->total_ht != $billedht) {
 					print img_warning($langs->trans("AmountBilledDiffersFromAmountOnOrder"));
@@ -388,7 +414,7 @@ class ActionsBilledOnOrders
 				}
 				$totalarray['val']['BILLEDONORDERS_DISABLE_BILLEDWOTAX'] += $billedht;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLED')) {
+			if (!empty($parameters['arrayfields']['billedonorders.billedttc']['checked'])) {
 				print '<td class="right nowraponall">'.($billedttc?price($billedttc):'');
 				if ($billedttc && $parameters['obj']->total_ttc != $billedttc) {
 					print img_warning($langs->trans("AmountBilledDiffersFromAmountOnOrder"));
@@ -404,7 +430,7 @@ class ActionsBilledOnOrders
 				}
 				$totalarray['val']['BILLEDONORDERS_DISABLE_BILLED'] += $billedttc;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_PAYED')) {
+			if (!empty($parameters['arrayfields']['billedonorders.paid']['checked'])) {
 				print '<td class="right nowraponall">'.($paid?price($paid):'').'</td>';
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) {
@@ -416,7 +442,7 @@ class ActionsBilledOnOrders
 				}
 				$totalarray['val']['BILLEDONORDERS_DISABLE_PAYED'] += $paid;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOPAY')) {
+			if (!empty($parameters['arrayfields']['billedonorders.remaintopay']['checked'])) {
 				print '<td class="right nowraponall">'.($remaintopay?price($remaintopay):'').'</td>';
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) {
@@ -428,7 +454,7 @@ class ActionsBilledOnOrders
 				}
 				$totalarray['val']['BILLEDONORDERS_DISABLE_REMAINTOPAY'] += $remaintopay;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILLEXCLTAX')) {
+			if (!empty($parameters['arrayfields']['billedonorders.remaintobillexcltax']['checked'])) {
 				print '<td class="right nowraponall">'.($remaintobillexcltax?price($remaintobillexcltax):'').'</td>';
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) {
@@ -440,7 +466,7 @@ class ActionsBilledOnOrders
 				}
 				$totalarray['val']['BILLEDONORDERS_DISABLE_REMAINTOBILLEXCLTAX'] += $remaintobillexcltax;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILL')) {
+			if (!empty($parameters['arrayfields']['billedonorders.remaintobill']['checked'])) {
 				print '<td class="right nowraponall">'.($remaintobill?price($remaintobill):'').'</td>';
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) {
@@ -510,7 +536,7 @@ class ActionsBilledOnOrders
 			$remaintobillexcltax = price2num($parameters['obj']->total_ht - $billedht, 'MT');
 			$remaintobill = price2num($parameters['obj']->total_ttc - $billedttc, 'MT');
 
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLEDWOTAX')) {
+			if (!empty($parameters['arrayfields']['billedonorders.billedht']['checked'])) {
 				print '<td class="right nowraponall">'.($billedht?price($billedht):'');
 				if ($billedht && $parameters['obj']->total_ht != $billedht) {
 					print img_warning($langs->trans("AmountBilledDiffersFromAmountOnOrder"));
@@ -519,7 +545,7 @@ class ActionsBilledOnOrders
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) $totalarray['nbfield']++;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_BILLED')) {
+			if (!empty($parameters['arrayfields']['billedonorders.billedttc']['checked'])) {
 				print '<td class="right nowraponall">'.($billedttc?price($billedttc):'');
 				if ($billedttc && $parameters['obj']->total_ttc != $billedttc) {
 					print img_warning($langs->trans("AmountBilledDiffersFromAmountOnOrder"));
@@ -528,7 +554,7 @@ class ActionsBilledOnOrders
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) $totalarray['nbfield']++;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_PAYED')) {
+			if (!empty($parameters['arrayfields']['billedonorders.paid']['checked'])) {
 				print '<td class="right nowraponall">';
 				if (method_exists($invoicetmpforloop, 'getListOfPayments')) print ($paid?price($paid):'');
 				else print 'AvailableWithv7.0.1+';
@@ -536,7 +562,7 @@ class ActionsBilledOnOrders
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) $totalarray['nbfield']++;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOPAY')) {
+			if (!empty($parameters['arrayfields']['billedonorders.remaintopay']['checked'])) {
 				print '<td class="right nowraponall">';
 				if (method_exists($invoicetmpforloop, 'getListOfPayments')) print ($remaintopay?price($remaintopay):'');
 				else print 'AvailableWithv7.0.1+';
@@ -544,14 +570,14 @@ class ActionsBilledOnOrders
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) $totalarray['nbfield']++;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILLEXCLTAX')) {
+			if (!empty($parameters['arrayfields']['billedonorders.remaintobillexcltax']['checked'])) {
 				print '<td class="right nowraponall">';
 				print ($remaintobillexcltax?price($remaintobillexcltax):'');
 				print '</td>';
 				global $totalarray;
 				if (isset($parameters['i']) && ! $parameters['i']) $totalarray['nbfield']++;
 			}
-			if (!getDolGlobalString('BILLEDONORDERS_DISABLE_REMAINTOBILL')) {
+			if (!empty($parameters['arrayfields']['billedonorders.remaintobill']['checked'])) {
 				print '<td class="right nowraponall">';
 				print ($remaintobill?price($remaintobill):'');
 				print '</td>';
