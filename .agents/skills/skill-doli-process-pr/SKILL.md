@@ -24,7 +24,7 @@ and uses `skill-doli-code-review` for the code review.
 - Never publish the details of an unfixed security vulnerability in a public comment: warn the
   user and suggest the private channel (GitHub Security Advisory) instead.
 - Never merge, approve, close or label a PR in this loop, unless the user explicitly asks for it
-  (choosing **m) Merge** or **d) Close** is such an explicit request).
+  (choosing **m) Merge** or **c) Close** is such an explicit request).
 - Remember the PR already proposed during the session (processed or skipped) so they are never
   proposed twice.
 - To filter JSON output, write the Python filter into a temporary script file in the scratchpad
@@ -73,13 +73,13 @@ and uses `skill-doli-code-review` for the code review.
    put the ❌ emoji at the start of the value of that line (e.g. `- CI : ❌ erreur`).
 
    End the message with the choices below and wait for the user to reply with a letter:
-   - **a) Code review**. When the current branch is not `master` (stable branch, if any) and the PR is mergeable
-     with the CI OK, this choice becomes **a) Code and comments review and check if it is already fixed in master (must
+   - **a) Analyze**. When the current branch is not `master` (stable branch, if any) and the PR is mergeable
+     with the CI OK, this choice becomes **a) Analyze code and comments and check if it is already fixed in master (must
      be a backport in this case)**.
    - **m) Merge** → proposed as soon as the PR is mergeable and no check is in error: checks still
      running (QUEUED, IN_PROGRESS, PENDING) do not block the choice, the merge does not wait for
      them. Run the action **Merge**, then go back to step 3 with the next PR.
-   - **c) Fix the CI** → only proposed when a check is in error among `phpcs` (job `build`) or `phpstan` (jobs `PHPStan on Dolibarr X.Y.Z`)
+   - **f) Fix the CI** → only proposed when a check is in error among `phpcs` (job `build`) or `phpstan` (jobs `PHPStan on Dolibarr X.Y.Z`)
      (a check skipped because of another failure is not an error). Run the step
      "Case 2 - There is a CI error" of the "Process a PR" procedure: analyze the failing logs, build
      the smallest fix, then run the action **Push a complementary commit** (the diff and the commit
@@ -100,7 +100,7 @@ and uses `skill-doli-code-review` for the code review.
      Updating the branch pushes a new commit, so the whole CI runs again.
      Run the action **Update branch**, then display the same PR again with its choices.
 
-   When **m)**, **r)** or **b)** is not proposed, keep the same letters (a, c, n) so that a letter always
+   When **m)**, **r)** or **b)** is not proposed, keep the same letters (a, f, n) so that a letter always
    means the same choice. There is no Stop choice: when the user asks to stop, go back to the
    initial branch if needed and give a short summary of the session (PRs processed and actions done).
 4. If **a)**, run the "Process a PR" procedure below. At its end, after the verdict, do not move
@@ -166,10 +166,17 @@ run the action **Update branch** (no confirmation).
      master fix (PR number or commit), then go on with the review.
    - Fixed in `master` in a different way: report both fixes to the user, show the exact text of
      the closing comment (see the action **Close as not qualified for maintenance branch**), and
-     propose **d) Close the PR with the label "Not qualified" and a
+     propose **c) Close the PR with the label "Not qualified" and a
      comment** or **n) Next one**. Wait for the user's answer (the review stops here).
-5. Give the user a short verdict: OK / minor remarks / **serious problem**.
-6. If a **serious problem** is found (security vulnerability, blocking bug, data loss, regression,
+5. If the PR is a **code change that depends on a database structure change not yet validated** (the
+   code uses columns or tables that do not exist on the base branch, and the diff contains no file
+   of the `sql/` directory of the module, so the structure change lives in another PR not merged, or does not
+   exist): check the base branch (`git show origin/BRANCH:htdocs/MODULE/sql/FILE.sql`),
+   show the user the exact text of the closing comment (see the action **Close because of a
+   structure change not yet validated**), and propose **c) 🟢 Close the PR with a comment** or
+   **n) Next one**. Wait for the user's answer (the review stops here).
+6. Give the user a short verdict: OK / minor remarks / **serious problem**.
+7. If a **serious problem** is found (security vulnerability, blocking bug, data loss, regression,
    broken upgrade): run the action **Comment** to describe the problem.
    For minor remarks, only report them to the user.
 
@@ -199,9 +206,9 @@ run the action **Update branch** (no confirmation).
 3. Report the result to the user (merged, or the error returned by GitHub), then go back to
    step 3 with the next PR.
 
-### Close as not qualified for maintenance branch (the choice d) is the confirmation)
+### Close as not qualified for maintenance branch (the choice c) is the confirmation)
 
-1. The comment, in English, shown to the user before the choice d), says that the bug is already
+1. The comment, in English, shown to the user before the choice c), says that the bug is already
    fixed in `master` (give the PR number or commit), and that when a fix for a maintenance branch
    already has a fix in `master`, it must be designed as a backport of the `master` fix (same
    code), so the branches stay consistent; the contributor can submit such a backport instead.
@@ -212,6 +219,22 @@ run the action **Update branch** (no confirmation).
    gh pr comment N -R DoliCloud/DoliMods --body-file FILE
    gh pr close N -R DoliCloud/DoliMods
    ```
+3. Report the result to the user, then go back to step 3 with the next PR.
+
+### Close because of a structure change not yet validated (the choice c) is the confirmation)
+
+1. The comment, in English, shown to the user before the choice c), says that the code depends on a
+   database structure change that has not been validated yet (not merged into the base branch), that
+   a PR can not depend on a structure change not yet accepted, and that the contributor can submit
+   the structure change first (a PR with the structure change only), then resubmit the code once it
+   has been merged.
+2. Publish the comment (file in the scratchpad directory), then close the PR:
+
+   ```bash
+   gh pr comment N -R DoliCloud/DoliMods --body-file FILE
+   gh pr close N -R DoliCloud/DoliMods
+   ```
+
 3. Report the result to the user, then go back to step 3 with the next PR.
 
 ### Update branch (no confirmation)
