@@ -238,8 +238,8 @@ Before any modification, verify:
 If adding a unit test was explicitely requested:
 - If making or modifying external module, add PHPUnit test files in `yourmoduledir/test/phpunit/`.
 - **One test file per source file under test**: a new case goes into the test file of the class or library file it exercises, as a new method. Create a file only when that source file has no test file yet, and split by direction (export / import) rather than by issue when a file grows past about a thousand lines. The CI reads what a test file loads with `dol_include_once()` and refuses a new file whose source already has one.
-- If you need to validate code change or if it is explicitely requested, you can check code and dev syntax rules by running the following command on modified files (it takes a long time):
-	`phan -k .phan/config.php -B dev/tools/phan/baseline.txt --analyze-twice --minimum-target-php-version 7.2 --exclude-directory-list=dev/tools,mymodule/test/,mymodule/vendor/ --output-mode=checkstyle filemodified1.php filemodified2.php ...`
+- Do not validate the code with `phan` as it is too slow, except if it is explicitly requested. In this case, use the configuration and baseline of this repository (`dev/tools/phan/config.php` and `dev/tools/phan/baseline.txt`), and always restrict the analysis to the modified files with the `-I` parameter (comma-separated list): files given as plain arguments are added to the project and the whole code base is analyzed, which takes too much memory and time. The Dolibarr core sources are read from the `DOLIBARR_HTDOCS` environment variable, or from `../dolibarr/htdocs` if it exists. For example:
+	`DOLIBARR_HTDOCS=/path/to/dolibarr/htdocs phan -k dev/tools/phan/config.php -B dev/tools/phan/baseline.txt --quick --no-progress-bar --minimum-target-php-version 7.2 -I htdocs/mymodule/FILE1.php,htdocs/mymodule/FILE2.php`
 
 ### Local Dolibarr Online test — Page Access
 
