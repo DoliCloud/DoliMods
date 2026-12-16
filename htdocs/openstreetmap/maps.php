@@ -212,18 +212,35 @@ if ($address && $address != $object->country) {
 	if (isset($point['lat'])) {
 		$zoom = getDolGlobalInt('OPENSTREETMAP_MAPS_ZOOM_LEVEL', 15);
 
+		// Color of the marker: natures of the third party (also for a contact), kind of member
+		$natureobj = new stdClass();
+		if ($typeobject == 'thirdparty') {
+			$natureobj->client = $object->client;
+			$natureobj->fournisseur = $object->fournisseur;
+		} elseif ($typeobject == 'contact') {
+			if ($object->socid > 0 && $object->fetch_thirdparty() > 0 && is_object($object->thirdparty)) {
+				$natureobj->soc_client = $object->thirdparty->client;
+				$natureobj->soc_fournisseur = $object->thirdparty->fournisseur;
+			}
+		} elseif ($typeobject == 'member') {
+			$natureobj->morphy = $object->morphy;
+		}
+		$natures = openstreetmap_marker_natures($typeobject, $natureobj);
+
+		$objectname = (isset($object->name) && $object->name ? $object->name : $object->getFullName($langs));
+		$popup = '<b>'.dol_escape_htmltag($objectname).'</b><br>'.dol_escape_htmltag($address);
+
 		print openstreetmap_include_leaflet(0);
 		print '<div id="map" class="divmap" style="width: '.($dol_openinpopup ? '100%' : '90%').'; height: 500px; margin: 0 auto;"></div>';
 		print '<script>
 		(function() {
 			var map = L.map("map").setView(['.((float) $point['lat']).', '.((float) $point['lon']).'], '.((int) $zoom).');
-			L.tileLayer("'.dol_escape_js(openstreetmap_get_tile_url()).'", {
+			L.tileLayer("'.dol_escape_js(openstreetmap_get_tile_url(), 2).'", {
 				maxZoom: 19,
-				attribution: "'.dol_escape_js(openstreetmap_get_tile_attribution()).'"
+				attribution: "'.dol_escape_js(openstreetmap_get_tile_attribution(), 2).'"
 			}).addTo(map);
 			L.control.scale().addTo(map);
-			L.marker(['.((float) $point['lat']).', '.((float) $point['lon']).']).addTo(map)
-				.bindPopup("'.dol_escape_js('<b>'.dol_escape_htmltag(isset($object->name) && $object->name ? $object->name : $object->getFullName($langs)).'</b><br>'.dol_escape_htmltag($address)).'");
+			OsmMarkers.marker('.((float) $point['lat']).', '.((float) $point['lon']).', '.openstreetmap_json_for_script($natures).', \''.dol_escape_js($popup, 1).'\').addTo(map);
 		})();
 		</script>';
 	} else {

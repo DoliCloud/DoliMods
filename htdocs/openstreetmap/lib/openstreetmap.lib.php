@@ -120,6 +120,8 @@ function openstreetmap_include_leaflet($withcluster = 0)
 	$url = dol_buildpath('/openstreetmap/includes', 1);
 	$out = '<link rel="stylesheet" href="'.$url.'/leaflet/leaflet.css">'."\n";
 	$out .= '<script src="'.$url.'/leaflet/leaflet.js"></script>'."\n";
+	$out .= '<link rel="stylesheet" href="'.openstreetmap_asset_url('/openstreetmap/css/openstreetmap.css').'">'."\n";
+	$out .= '<script src="'.openstreetmap_asset_url('/openstreetmap/js/osmmarkers.js').'"></script>'."\n";
 	if ($withcluster) {
 		$out .= '<link rel="stylesheet" href="'.$url.'/markercluster/MarkerCluster.css">'."\n";
 		$out .= '<link rel="stylesheet" href="'.$url.'/markercluster/MarkerCluster.Default.css">'."\n";
@@ -930,7 +932,7 @@ function openstreetmap_list_sql($db, $user, $mode, $filters, $onlyid = 0)
 	$sqlselect .= " g.rowid as gid, g.latitude, g.longitude, g.address as gaddress, g.result_code, g.result_label";
 
 	if ($mode == 'thirdparty') {
-		$sql = "SELECT s.rowid as id, s.nom as name, s.address, s.zip, s.town, s.phone, s.email, ".$sqlselect;
+		$sql = "SELECT s.rowid as id, s.nom as name, s.address, s.zip, s.town, s.phone, s.email, s.client, s.fournisseur, ".$sqlselect;
 		$sql .= " FROM ".MAIN_DB_PREFIX."societe as s";
 		$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."c_country as c ON s.fk_pays = c.rowid";
 		$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."openstreetmap_geo as g ON s.rowid = g.fk_object AND g.type_object = 'thirdparty' AND g.entity = ".((int) $conf->entity);
@@ -966,8 +968,10 @@ function openstreetmap_list_sql($db, $user, $mode, $filters, $onlyid = 0)
 			$sql .= " AND s.status = ".((int) $search_status);
 		}
 	} elseif ($mode == 'contact') {
-		$sql = "SELECT s.rowid as id, s.lastname, s.firstname, s.address, s.zip, s.town, s.phone, s.email, ".$sqlselect;
+		$sql = "SELECT s.rowid as id, s.lastname, s.firstname, s.address, s.zip, s.town, s.phone, s.email,";
+		$sql .= " so.client as soc_client, so.fournisseur as soc_fournisseur, ".$sqlselect;
 		$sql .= " FROM ".MAIN_DB_PREFIX."socpeople as s";
+		$sql .= " LEFT JOIN ".$db->prefix()."societe as so ON s.fk_soc = so.rowid";
 		$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."c_country as c ON s.fk_pays = c.rowid";
 		$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."openstreetmap_geo as g ON s.rowid = g.fk_object AND g.type_object = 'contact' AND g.entity = ".((int) $conf->entity);
 		$sql .= " WHERE s.entity IN (".getEntity('contact').")";
@@ -982,7 +986,7 @@ function openstreetmap_list_sql($db, $user, $mode, $filters, $onlyid = 0)
 			$sql .= " AND s.statut = ".((int) $search_status);
 		}
 	} else {
-		$sql = "SELECT s.rowid as id, s.lastname, s.firstname, s.societe, s.address, s.zip, s.town, s.phone, s.email, ".$sqlselect;
+		$sql = "SELECT s.rowid as id, s.lastname, s.firstname, s.societe, s.morphy, s.address, s.zip, s.town, s.phone, s.email, ".$sqlselect;
 		$sql .= " FROM ".MAIN_DB_PREFIX."adherent as s";
 		$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."c_country as c ON s.country = c.rowid";
 		$sql .= " LEFT JOIN ".MAIN_DB_PREFIX."openstreetmap_geo as g ON s.rowid = g.fk_object AND g.type_object = 'member' AND g.entity = ".((int) $conf->entity);
@@ -1012,6 +1016,82 @@ function openstreetmap_list_name($obj)
 		return (string) $obj->name;
 	}
 	return trim((!empty($obj->societe) ? $obj->societe.' - ' : '').(isset($obj->firstname) ? $obj->firstname : '').' '.(isset($obj->lastname) ? $obj->lastname : ''));
+}
+
+/**
+ *  Return the natures of an object, for the color of its marker.
+ *  A nature is a CSS class of the theme without "-back" (prospect, customer, vendor), as on the card of a third party.
+ *  A contact has the natures of its third party.
+ *
+ *  @param		string		$mode		'thirdparty', 'contact', 'member' or 'user'
+ *  @param		object		$obj		Row of openstreetmap_list_sql(), or object with client/fournisseur/morphy
+ *  @return		string[]				Natures ('nonature' for a third party with none)
+ */
+function openstreetmap_marker_natures($mode, $obj)
+{
+	if ($mode == 'user') {
+		return array('user');
+	}
+	if ($mode == 'member') {
+		return array((isset($obj->morphy) && $obj->morphy == 'mor') ? 'member-company' : 'member-individual');
+	}
+	if ($mode == 'contact') {
+		$client = isset($obj->soc_client) ? (int) $obj->soc_client : 0;
+		$fournisseur = isset($obj->soc_fournisseur) ? (int) $obj->soc_fournisseur : 0;
+	} else {
+		$client = isset($obj->client) ? (int) $obj->client : 0;
+		$fournisseur = isset($obj->fournisseur) ? (int) $obj->fournisseur : 0;
+	}
+	// client: 1=customer, 2=prospect, 3=both
+	$natures = array();
+	if ($client == 2 || $client == 3) {
+		$natures[] = 'prospect';
+	}
+	if ($client == 1 || $client == 3) {
+		$natures[] = 'customer';
+	}
+	if ($fournisseur == 1) {
+		$natures[] = 'vendor';
+	}
+	return count($natures) ? $natures : array('nonature');
+}
+
+/**
+ *  Return the labels of the natures, in the order of the legend
+ *
+ *  @param		string		$mode		'thirdparty', 'contact' or 'member'
+ *  @return		array<string,string>	Label per nature
+ */
+function openstreetmap_marker_nature_labels($mode)
+{
+	global $langs;
+
+	$langs->loadLangs(array("companies", "members"));
+	if ($mode == 'member') {
+		return array(
+			'member-individual' => $langs->trans("Physical"),
+			'member-company' => $langs->trans("Moral"),
+		);
+	}
+	return array(
+		'prospect' => $langs->trans("Prospect"),
+		'customer' => $langs->trans("Customer"),
+		'vendor' => $langs->trans("Vendor"),
+		'nonature' => $langs->trans("OpenStreetMapNoNature"),
+	);
+}
+
+/**
+ *  Return the URL of a file of the module with its date of change, so browsers do not use an old copy
+ *
+ *  @param		string		$relpath	Path from the root of the modules (for example /openstreetmap/js/osmmarkers.js)
+ *  @return		string					URL
+ */
+function openstreetmap_asset_url($relpath)
+{
+	$file = dol_buildpath($relpath, 0);
+	$version = is_file($file) ? (string) filemtime($file) : '';
+	return dol_buildpath($relpath, 1).($version !== '' ? '?v='.$version : '');
 }
 
 /**

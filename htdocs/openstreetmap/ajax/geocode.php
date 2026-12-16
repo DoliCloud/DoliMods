@@ -126,7 +126,13 @@ $cached = array('rowid' => $obj->gid, 'latitude' => $obj->latitude, 'longitude' 
 $point = openstreetmap_get_coordinates($db, $mode, $obj->id, $obj, $cached, 0);
 
 if (isset($point['lat'])) {
-	openstreetmap_geocode_answer(array('id' => (int) $obj->id, 'lat' => (float) $point['lat'], 'lon' => (float) $point['lon'], 'popup' => openstreetmap_list_popup($mode, $obj)));
+	openstreetmap_geocode_answer(array(
+		'id' => (int) $obj->id,
+		'lat' => (float) $point['lat'],
+		'lon' => (float) $point['lon'],
+		'natures' => openstreetmap_marker_natures($mode, $obj),
+		'popup' => openstreetmap_list_popup($mode, $obj),
+	));
 }
 $answer = array('id' => (int) $obj->id, 'error' => $point['error'], 'label' => $point['label'], 'name' => openstreetmap_list_name($obj), 'address' => dol_format_address($obj, 1, ', '));
 if ($point['error'] != 'ZERO_RESULTS' && $point['error'] != 'NO_ADDRESS') {

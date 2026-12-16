@@ -189,7 +189,12 @@ if (!$resql) {
 		$point = openstreetmap_get_coordinates($db, $mode, $obj->id, $obj, $cached, 1);
 
 		if (isset($point['lat'])) {
-			$markers[] = array('lat' => (float) $point['lat'], 'lon' => (float) $point['lon'], 'popup' => openstreetmap_list_popup($mode, $obj));
+			$markers[] = array(
+				'lat' => (float) $point['lat'],
+				'lon' => (float) $point['lon'],
+				'natures' => openstreetmap_marker_natures($mode, $obj),
+				'popup' => openstreetmap_list_popup($mode, $obj),
+			);
 		} elseif (!empty($point['pending'])) {
 			$pending[] = (int) $obj->id;
 		} elseif ($point['error'] != 'NO_ADDRESS') {
@@ -232,6 +237,18 @@ print '</div>';
 print '<br>';
 
 print openstreetmap_include_leaflet(1);
+
+// Legend: boxes of the natures of third parties; uncheck one to hide its markers
+print '<div id="osm_legend" class="osm-legend">';
+foreach (openstreetmap_marker_nature_labels($mode) as $nature => $label) {
+	print '<span class="spannature '.$nature.'-back paddinglarge marginrightonly nowraponall">';
+	print '<label for="osm_nature_'.$nature.'" class="spanlabel">'.dol_escape_htmltag($label).'</label>';
+	print '<input id="osm_nature_'.$nature.'" class="flat checkforselect marginleftonly valignmiddle" type="checkbox" data-nature="'.$nature.'" checked="checked">';
+	print '<span class="osm-legend-count" data-count="'.$nature.'"></span>';
+	print '</span>';
+}
+print '</div>';
+
 print '<div id="map" class="divmap" style="width: 100%; height: 600px; min-height: 400px;"></div>';
 print '<div id="osm_errors_title"'.(count($errors) ? '' : ' class="hidden"').'><br>'.$langs->trans("OpenStreetMapFollowingAddressCantBeLocalized").'</div>';
 print '<ul id="osm_errors">';
@@ -279,9 +296,11 @@ print '<script>
 	L.tileLayer(cfg.tileurl, {maxZoom: 19, attribution: cfg.attribution}).addTo(map);
 	L.control.scale().addTo(map);
 	var group = (typeof L.markerClusterGroup === "function") ? L.markerClusterGroup() : L.featureGroup();
-	cfg.markers.forEach(function(m) {
-		L.marker([m.lat, m.lon]).bindPopup(m.popup).addTo(group);
-	});
+	var legend = new OsmMarkers.Legend(group, "osm_legend");
+	function addMarker(m) {
+		legend.add(OsmMarkers.marker(m.lat, m.lon, m.natures, m.popup));	/* popup escaped by the server */
+	}
+	cfg.markers.forEach(addMarker);
 	map.addLayer(group);
 	if (cfg.markers.length > 0) {
 		map.fitBounds(group.getBounds(), {padding: [20, 20], maxZoom: 15});
@@ -302,6 +321,7 @@ print '<script>
 	var queue = cfg.pending.slice(0);
 	var stopped = false;
 	var serviceerrors = 0;
+	var nbnotreached = 0;	/* Addresses the service did not answer for */
 	var nbmarkers = cfg.markers.length;
 	var nbpending = cfg.nbpending;
 	var nberrors = parseInt(document.getElementById("osm_nberrors").textContent, 10) || 0;
@@ -324,6 +344,7 @@ print '<script>
 	}
 	function serviceError() {
 		serviceerrors++;
+		nbnotreached++;
 		if (serviceerrors >= 3) {
 			finish(cfg.txt.unavailable);
 			return false;
@@ -336,7 +357,7 @@ print '<script>
 			return;
 		}
 		if (!queue.length) {
-			finish(cfg.txt.done);
+			finish(nbnotreached > 0 ? cfg.txt.unavailable : cfg.txt.done);
 			return;
 		}
 		var id = queue.shift();
@@ -365,7 +386,7 @@ print '<script>
 				}
 				if (typeof data.lat === "number" && typeof data.lon === "number") {
 					serviceerrors = 0;
-					L.marker([data.lat, data.lon]).bindPopup(data.popup).addTo(group);	/* popup escaped by the server */
+					addMarker(data);
 					nbmarkers++;
 					located();
 				} else if (data.error === "NOT_FOUND" || data.error === "NO_ADDRESS") {
