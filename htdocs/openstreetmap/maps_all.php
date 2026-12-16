@@ -149,7 +149,7 @@ if ($mode == 'thirdparty') {
 	if (isModEnabled('category') || !empty($conf->modules['categorie'])) {	// 'category' is known by isModEnabled() only on recent versions
 		print '<div class="divsearchfield">';
 		print img_picto($langs->trans("CustomersCategoriesShort"), 'category', 'class="paddingrightonly"');
-		print $formother->select_categories(2, $search_tag_customer, 'search_tag_customer', 0, $langs->trans("CustomersCategoriesShort"), 'maxwidth250');
+		print $formother->select_categories('customer', $search_tag_customer, 'search_tag_customer', 0, $langs->trans("CustomersCategoriesShort"), 'maxwidth250');
 		print '</div>';
 	}
 }
@@ -161,7 +161,7 @@ if ($mode == 'thirdparty' || $mode == 'contact') {
 if ($mode == 'member' && (isModEnabled('category') || !empty($conf->modules['categorie']))) {
 	print '<div class="divsearchfield">';
 	print img_picto($langs->trans("MembersCategoriesShort"), 'category', 'class="paddingrightonly"');
-	print $formother->select_categories(3, $search_tag_member, 'search_tag_member', 0, $langs->trans("MembersCategoriesShort"), 'maxwidth250');
+	print $formother->select_categories('member', $search_tag_member, 'search_tag_member', 0, $langs->trans("MembersCategoriesShort"), 'maxwidth250');
 	print '</div>';
 }
 print '<input type="submit" class="button smallpaddingimp" value="'.$langs->trans("Search").'">';

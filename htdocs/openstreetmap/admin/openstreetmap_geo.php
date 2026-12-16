@@ -83,17 +83,17 @@ if ($action == 'save') {
 	if (dolibarr_set_const($db, 'OPENSTREETMAP_EU_AUTOFILL', GETPOST('OPENSTREETMAP_EU_AUTOFILL', 'int') ? '1' : '0', 'chaine', 0, '', $conf->entity) < 0) {
 		$error++;
 	}
-	foreach ($textconsts as $key => $check) {
-		$value = trim(GETPOST($key, $check));
-		if (in_array($key, array('OPENSTREETMAP_NOMINATIM_URL', 'OPENSTREETMAP_PHOTON_URL', 'OPENSTREETMAP_TILE_URL')) && $value != '' && !preg_match('/^https:\/\//i', $value)) {
-			setEventMessages($langs->trans("OpenStreetMapErrorUrlMustBeHttps", $key), null, 'errors');
+	foreach ($textconsts as $constname => $check) {
+		$value = trim(GETPOST($constname, $check));
+		if (in_array($constname, array('OPENSTREETMAP_NOMINATIM_URL', 'OPENSTREETMAP_PHOTON_URL', 'OPENSTREETMAP_TILE_URL')) && $value != '' && !preg_match('/^https:\/\//i', $value)) {
+			setEventMessages($langs->trans("OpenStreetMapErrorUrlMustBeHttps", $constname), null, 'errors');
 			$error++;
 			continue;
 		}
 		if ($value == '') {
-			$res = dolibarr_del_const($db, $key, $conf->entity);
+			$res = dolibarr_del_const($db, $constname, $conf->entity);
 		} else {
-			$res = dolibarr_set_const($db, $key, $value, 'chaine', 0, '', $conf->entity);
+			$res = dolibarr_set_const($db, $constname, $value, 'chaine', 0, '', $conf->entity);
 		}
 		if ($res < 0) {
 			$error++;
