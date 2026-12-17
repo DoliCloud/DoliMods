@@ -14,9 +14,6 @@
  * You should have received a copy of the GNU General Public License
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  * or see http://www.gnu.org/
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
 /**
@@ -99,10 +96,10 @@ if ($action == 'update' && $_SERVER['REQUEST_METHOD'] == 'POST') {
 
 	if ($i >= $expected) {
 		$db->commit();
-		setEventMessage($langs->trans("SetupSaved"));
+		setEventMessages($langs->trans("SetupSaved"), null);
 	} else {
 		$db->rollback();
-		setEventMessage($langs->trans("SaveFailed"), 'errors');
+		setEventMessages($langs->trans("SaveFailed"), null, 'errors');
 	}
 }
 
@@ -137,7 +134,7 @@ $head[$h][1] = $langs->trans("Setup");
 $head[$h][2] = 'setup';
 $h++;
 
-dol_fiche_head($head, 'setup', '', -1, '');
+print dol_get_fiche_head($head, 'setup', '', -1, '');
 
 //print $langs->trans("IPPhoneSetupOtherDesc")."<br>\n";
 //print "<br>\n";
@@ -155,7 +152,7 @@ print '<tr class="oddeven">';
 print '<td class="fieldrequired">'.$langs->trans("TagForXmlFile")."</td>";
 print '<td><input required="required" type="text" class="flat" id="IPPHONE_XMLTAG" name="IPPHONE_XMLTAG" value="' . dol_escape_htmltag(GETPOSTISSET('IPPHONE_XMLTAG')?GETPOST('IPPHONE_XMLTAG', 'alpha'):(getDolGlobalString('IPPHONE_XMLTAG', 'CiscoIPPhoneDirectory'))) . '">';
 print '</td>';
-print "<td>CiscoIPPhoneDirectory, YealinkIPPhoneDirectory, ThompsonDirectory</td>";
+print "<td>CiscoIPPhoneDirectory, YealinkIPPhoneDirectory, ThomsonDirectory</td>";
 print "</tr>";
 
 
@@ -192,7 +189,7 @@ print "</tr>";
 
 print '</table>';
 
-dol_fiche_end();
+print dol_get_fiche_end();
 
 print '<div class="center">';
 print "<input type=\"submit\" name=\"save\" class=\"button\" value=\"".$langs->trans("Save")."\">";

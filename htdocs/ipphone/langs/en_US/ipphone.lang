@@ -1,7 +1,7 @@
 # Dolibarr language file - en_US - ipphone
 CHARSET=UTF-8
 Module101130Name=IP Phonebook
-Module101130Desc=Offer a service to allow an IP Phone (Cisco, Yealink, Thompson, ...) to read Dolibarr contacts for its phone book
+Module101130Desc=Offer a service to allow an IP Phone (Cisco, Yealink, Thomson, ...) to read Dolibarr contacts for its phone book
 IPPhoneSetup=IP Phone module setup
 TagForXmlFile=Root tag for XML file
 PasswordToallowRead=Key to protect url
@@ -14,6 +14,6 @@ ContactNameFormatFirstLastThirdparty=Firstname Lastname (Thirdparty)
 ContactNameFormatLastFirstThirdparty=Lastname Firstname (Thirdparty)
 SelectTheUser=Select thirdparty or contact
 ModuleEnabledUseURL=Module is enabled. To use it, you must setup your phone to call following URL
-ItReturnListOfThirdAndContacts=It return the list of thirdparties and contacts with a phone number defined
+ItReturnListOfThirdAndContacts=It returns the list of thirdparties and contacts with a phone number defined
 IncludeMembersContacts=Include validated members
 IncludeMembersContactsHelp=Add validated members (professional, personal and mobile phones) to the phonebook

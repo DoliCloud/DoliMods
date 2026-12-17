@@ -17,7 +17,7 @@
  */
 
 /**
- *	\file       htdocs/public/service.php
+ *	\file       htdocs/ipphone/public/service.php
  *  \ingroup    ipphone
  *	\brief      Return list of record for a SIP phone
  *				You configure your phones to call URL
@@ -34,7 +34,7 @@ if (!defined('NOBROWSERNOTIF')) {
 	define('NOBROWSERNOTIF', '1');
 }
 
-// C'est un wrapper, donc header vierge
+// This is a wrapper, so the header is blank
 /**
  * Header function
  *
@@ -83,7 +83,7 @@ if (!in_array($format, array('xml', 'csv'))) {
 	$format = 'xml';
 }
 
-$phonetag = getDolGlobalString('IPPHONE_XMLTAG', 'CiscoIPPhoneDirectory');	// May be also 'ThompsonDirectory, YeaLinkDirectory, ...'
+$phonetag = getDolGlobalString('IPPHONE_XMLTAG', 'CiscoIPPhoneDirectory');	// May be also 'ThomsonDirectory, YeaLinkDirectory, ...'
 $includeMembers = isModEnabled('member') ? getDolGlobalInt('IPPHONE_INCLUDE_MEMBERS', 0) : 0;
 $contactNameFormat = getDolGlobalString('IPPHONE_CONTACT_NAME_FORMAT', 'thirdparty_first_last');
 
@@ -99,7 +99,7 @@ $langs->load("ipphone@ipphone");
  * View
  */
 
-// The export is refused while no key is set, so the annuary is never public
+// The export is refused while no key is set, so the phone directory is never public
 $exportkey = getDolGlobalString('IPPHONE_EXPORTKEY');
 if ($exportkey === '' || !hash_equals($exportkey, (string) $key)) {
 	$user->getrights();
