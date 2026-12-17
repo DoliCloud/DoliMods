@@ -79,6 +79,9 @@ $search = GETPOST("search", 'alphanohtml');      	// search criteria
 $key = GETPOST("key", 'alpha');           		// security key
 $type = GETPOST("type", 'aZ09');					// type 'contacts', 'thirdparties', 'contacts,thirdparties'
 $format = GETPOST('format', 'alpha')?GETPOST('format', 'alpha'):'xml';
+if (!in_array($format, array('xml', 'csv'))) {
+	$format = 'xml';
+}
 
 $phonetag = getDolGlobalString('IPPHONE_XMLTAG', 'CiscoIPPhoneDirectory');	// May be also 'ThompsonDirectory, YeaLinkDirectory, ...'
 $includeMembers = isModEnabled('member') ? getDolGlobalInt('IPPHONE_INCLUDE_MEMBERS', 0) : 0;
@@ -163,7 +166,7 @@ if ($resql) {
 					print "</DirectoryEntry>\n";
 				}
 				if ($format == 'csv') {
-					print '"'.str_replace('"', '""', (string) $obj->name).'","'.str_replace(' ', '', (string) $obj->phone).'"'."\n";
+					print '"'.str_replace('"', '""', (string) $obj->name).'","'.str_replace(array(' ', '"'), array('', '""'), (string) $obj->phone).'"'."\n";
 				}
 			}
 			$phoneaddedforthisthird[$obj->rowid]=$obj->rowid.'_'.str_replace(' ', '', (string) $obj->phone);
@@ -182,7 +185,7 @@ if ($resql) {
 				print "</DirectoryEntry>\n";
 			}
 			if ($format == 'csv') {
-				print '"'.str_replace('"', '""', $contactLabel).'","'.str_replace(' ', '', (string) $obj->contactphone).'"'."\n";
+				print '"'.str_replace('"', '""', $contactLabel).'","'.str_replace(array(' ', '"'), array('', '""'), (string) $obj->contactphone).'"'."\n";
 			}
 		}
 		if ($obj->contactphonemobile) {
@@ -198,7 +201,7 @@ if ($resql) {
 				print "</DirectoryEntry>\n";
 			}
 			if ($format == 'csv') {
-				print '"'.str_replace('"', '""', $contactLabel).'","'.str_replace(' ', '', (string) $obj->contactphonemobile).'"'."\n";
+				print '"'.str_replace('"', '""', $contactLabel).'","'.str_replace(array(' ', '"'), array('', '""'), (string) $obj->contactphonemobile).'"'."\n";
 			}
 		}
 
@@ -250,7 +253,7 @@ if ($resql) {
 						print "</DirectoryEntry>\n";
 					}
 					if ($format == 'csv') {
-						print '"'.$memberLabel.'","'.$memberPhone.'"'."\n";
+						print '"'.str_replace('"', '""', $memberLabel).'","'.str_replace('"', '""', $memberPhone).'"'."\n";
 					}
 				}
 				$j++;
