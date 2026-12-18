@@ -103,7 +103,10 @@ class InterfaceEcotaxdeee extends DolibarrTriggers
 		if (isset($object->special_code) && $object->special_code == 2) {
 			return 0;			// To avoid infinite loop. Line with special_code = 2, like ecotax lines, are not triggered
 		}
-		if (! empty($object->context['createfromclone'])) {
+		// A shipment holds only the shipped products, never the ecotax line of the order, so nothing can be copied
+		// from it: the ecotax must be computed on the invoice (also from the shipment list mass action, which sets createfromclone).
+		$fromshipment = (!empty($object->origin) && in_array($object->origin, array('shipping', 'expedition')));
+		if (! empty($object->context['createfromclone']) && ! $fromshipment) {
 			return 0;           // To avoid to add ecotax line during cloning
 		}
 		if (! empty($object->context['createcreditnotefrominvoice'])) {
@@ -247,9 +250,11 @@ class InterfaceEcotaxdeee extends DolibarrTriggers
 		}
 
 		// If we are creating an object from an other one, we forget adding eco tax (we keep all lines as into the source).
-		if ((! empty($_POST['origin']) && (! empty($_POST['originid']) || ! empty($_POST['origin_id'])))
-			|| (! empty($object->context['origin']) && ! empty($object->context['origin_id']))
-			|| (! empty($object->context['createcreditnotefrominvoice']))) {
+		// Except from a shipment: it has no ecotax line to copy (see runTrigger).
+		$fromshipment = (!empty($object->origin) && in_array($object->origin, array('shipping', 'expedition')));
+		$fromorigin = ((! empty($_POST['origin']) && (! empty($_POST['originid']) || ! empty($_POST['origin_id'])))
+			|| (! empty($object->context['origin']) && ! empty($object->context['origin_id'])));
+		if (($fromorigin && ! $fromshipment) || ! empty($object->context['createcreditnotefrominvoice'])) {
 			return 0;
 		}
 
