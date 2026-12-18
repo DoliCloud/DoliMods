@@ -6,13 +6,13 @@ Bug reports and feature requests
 
 <a name="not-a-support-forum"></a>*Note*: **GitHub Issues is not a support forum.** If you have questions about Dolibarr / need help using the software, please use [the forums](https://www.dolibarr.org/forum.php). Forums exist in different languages.
 
-Issues are managed on [GitHub](https://github.com/DoliCloud/DoliMod/issues). 
+Issues are managed on [GitHub](https://github.com/DoliCloud/DoliMods/issues). 
 Default **language here is English**. So please prepare your contributions in English.
 
 1. Please [use the search engine](https://help.github.com/articles/searching-issues) to check if nobody's already reported your problem.
 2. [Create an issue](https://help.github.com/articles/creating-an-issue). Choose an appropriate title. Prepend appropriately with Bug or Feature Request.
-3. Tell us the version you are using!   (look at  /htdocs/admin/system/dolibarr.php?  and check if you are using the latest version) 
-4. Write a report with as much detail as possible (Use [screenshots](https://help.github.com/articles/issue-attachments) or even screencasts and provide logging and debugging information whenever possible).
+3. Follow the report templates defined into .github/ISSUE_TEMPLATE (look at  /htdocs/admin/system/dolibarr.php  and check if you are using the latest version). An issue that does not follow one of these templates (Bug report, Feature request, or Discussion sheet for a subject that needs a large discussion before any development) is closed automatically.
+4. Write a report with as much detail as possible (Use [screenshots](https://help.github.com/articles/issue-attachments) and provide logging and debugging information whenever possible).
 5. Delete unnecessary submissions.
 6. **Check your Message at Preview before sending.**
 
