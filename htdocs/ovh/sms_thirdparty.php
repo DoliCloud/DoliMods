@@ -49,6 +49,7 @@ require_once DOL_DOCUMENT_ROOT."/core/lib/company.lib.php";
 require_once DOL_DOCUMENT_ROOT."/societe/class/societe.class.php";
 require_once DOL_DOCUMENT_ROOT."/contact/class/contact.class.php";
 dol_include_once("/ovh/class/ovhsms.class.php");
+dol_include_once("/ovh/lib/ovh.lib.php");
 
 
 // Load traductions files requiredby by page
@@ -77,6 +78,11 @@ $result = restrictedArea($user, 'societe', $socid, '&societe');
 /*******************************************************************
  * ACTIONS
  ********************************************************************/
+
+// Click on the button to apply a template (FormSms->withtemplates): no sending, FormSms replaces the SMS text by the content of the template
+if (GETPOST('modelselected', 'alpha')) {
+	$action = 'presend';
+}
 
 /* Envoi d'un SMS */
 if ($action == 'send' && empty($cancel)) {
@@ -140,8 +146,8 @@ if ($action == 'send' && empty($cancel)) {
 		$triggersendname = 'SMS_SENT';*/
 
 		// Make substitutions into message
-		$substitutionarrayfortest=array();
-		complete_substitutions_array($substitutionarrayfortest, $langs);
+		$substitutionarrayfortest = getCommonSubstitutionArray($langs, 0, null, $thirdparty);
+		complete_substitutions_array($substitutionarrayfortest, $langs, $thirdparty);
 		$body=make_substitutions($body, $substitutionarrayfortest);
 
 		require_once DOL_DOCUMENT_ROOT."/core/class/CSMSFile.class.php";
@@ -259,6 +265,11 @@ if ($socid) {
 	$formsms->param['models']='';
 	$formsms->param['id']=$object->id;
 	$formsms->param['returnurl']=$_SERVER["PHP_SELF"].'?id='.$object->id;
+
+	if (ovhFormSmsHasTemplates()) {	// Combo list of templates, only if supported by the version of Dolibarr
+		$formsms->withtemplates = 'thirdparty';
+		$formsms->substit = array_merge(ovhGetSmsSubstitutionArray($object), $formsms->substit);
+	}
 
 	$formsms->show_form('', 0);
 

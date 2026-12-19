@@ -125,6 +125,11 @@ if ($action == 'setvalue_account' && $user->admin) {
 	}
 }
 
+// Click on the button to apply a template (FormSms->withtemplates): no sending, FormSms replaces the SMS text by the content of the template
+if (GETPOST('modelselected', 'alpha')) {
+	$action = 'testsms';
+}
+
 /* Envoi d'un SMS */
 if ($action == 'send' && ! GETPOST('cancel')) {
 	$error=0;
@@ -289,6 +294,11 @@ if (getDolGlobalString('OVH_OLDAPI') && (!getDolGlobalString('OVHSMS_NICK') || e
 		$formsms->param['models']='body';
 		$formsms->param['id']=0;
 		$formsms->param['returnurl']=$_SERVER["PHP_SELF"];
+
+		if (ovhFormSmsHasTemplates()) {	// Combo list of templates, only if supported by the version of Dolibarr
+			$formsms->withtemplates = 'thirdparty';
+			$formsms->substit = array_merge(ovhGetSmsSubstitutionArray(null), $formsms->substit);
+		}
 
 		$formsms->show_form();
 
