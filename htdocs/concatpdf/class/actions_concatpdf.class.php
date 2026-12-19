@@ -32,6 +32,9 @@ class ActionsConcatPdf
 	public $db;
 	public $error;
 	public $errors=array();
+	/**
+	 * @var string[]
+	 */
 	public $warnings = array();
 
 	// For HookManager return

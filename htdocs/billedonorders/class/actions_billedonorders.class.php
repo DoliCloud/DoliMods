@@ -56,7 +56,7 @@ class ActionsBilledOnOrders
 	{
 		global $langs;
 
-		$mode = 'new';
+		$mode = getDolGlobalString('BILLEDONORDERS_MODE', 'new');		// Hidden option, 'old' restores the columns of Dolibarr versions without arrayfields
 
 		if ($mode != 'old') {
 			if (in_array('orderlist', explode(':', $parameters['context'])) || in_array('supplierorderlist', explode(':', $parameters['context']))) {
@@ -115,7 +115,7 @@ class ActionsBilledOnOrders
 		global $langs;
 		global $param, $sortfield, $sortorder;
 
-		$mode = 'new';
+		$mode = getDolGlobalString('BILLEDONORDERS_MODE', 'new');		// Hidden option, 'old' restores the columns of Dolibarr versions without arrayfields
 		if ($mode == 'old') {
 			if ($parameters['currentcontext'] == 'orderlist') {
 				$langs->load("billedonorders@billedonorders");
@@ -224,7 +224,7 @@ class ActionsBilledOnOrders
 	 */
 	public function printFieldListOption($parameters, &$object)
 	{
-		$mode = 'new';
+		$mode = getDolGlobalString('BILLEDONORDERS_MODE', 'new');		// Hidden option, 'old' restores the columns of Dolibarr versions without arrayfields
 		if ($mode == 'old') {
 			if ($parameters['currentcontext'] == 'orderlist') {
 				//global $param, $sortfield, $sortorder;
