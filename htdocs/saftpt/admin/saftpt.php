@@ -104,7 +104,7 @@ if ($action == 'setvalue') {
 
 llxHeader('', $langs->trans("SaftSetup"));
 
-$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php">'.$langs->trans("BackToModuleList").'</a>';
+$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php">'.img_picto($langs->trans("BackToModuleList"), 'fa-arrow-left', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
 print_fiche_titre($langs->trans("SaftSetup"), $linkback, 'setup');
 
 $h = 0;
