@@ -110,7 +110,7 @@ packages:
       en: 'Module to show the amount billed and remain to billed according to linked invoices on the list of customer or supplier orders'
     status: 'enabled'
     created_at: '2017-01-12'
-    last_updated_at: "2026-12-13"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/billedonorders'
     git-branch: 'master'
@@ -176,7 +176,7 @@ packages:
       en: 'Module to contact PDF (sells conditions for example) to any generated PDF (invoices, orders or proposals)'
     status: 'enabled'
     created_at: '2011-05-18'
-    last_updated_at: "2026-12-09"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/concatpdf'
     git-branch: 'master'
@@ -275,7 +275,7 @@ packages:
       en: 'Module to add ecotax lines automatically'
     status: 'enabled'
     created_at: '2013-12-08'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-18"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ecotaxdeee'
     git-branch: 'master'
@@ -447,7 +447,7 @@ packages:
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/ifttt/img/object_ifttt.png'
     current_version: "deprecated"
-    dolibarrmin: ""
+    dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "5.4"
     phpmax: ""
