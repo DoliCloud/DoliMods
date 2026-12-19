@@ -49,6 +49,7 @@ require_once DOL_DOCUMENT_ROOT."/adherents/class/adherent.class.php";
 require_once DOL_DOCUMENT_ROOT."/adherents/class/adherent_type.class.php";
 require_once DOL_DOCUMENT_ROOT."/contact/class/contact.class.php";
 dol_include_once("/ovh/class/ovhsms.class.php");
+dol_include_once("/ovh/lib/ovh.lib.php");
 
 
 // Load traductions files requiredby by page
@@ -78,6 +79,11 @@ $result = restrictedArea($user, 'adherent', $id);
 /*******************************************************************
  * ACTIONS
  ********************************************************************/
+
+// Click on the button to apply a template (FormSms->withtemplates): no sending, FormSms replaces the SMS text by the content of the template
+if (GETPOST('modelselected', 'alpha')) {
+	$action = 'presend';
+}
 
 /* Envoi d'un SMS */
 if ($action == 'send' && empty($cancel)) {
@@ -110,15 +116,15 @@ if ($action == 'send' && empty($cancel)) {
 		$error++;
 	}
 	if (! $error) {
+		$member = new Adherent($db);
+		$member->fetch($id);
+
 		// Make substitutions into message
-		$substitutionarrayfortest=array();
-		complete_substitutions_array($substitutionarrayfortest, $langs);
+		$substitutionarrayfortest = getCommonSubstitutionArray($langs, 0, null, $member);
+		complete_substitutions_array($substitutionarrayfortest, $langs, $member);
 		$body=make_substitutions($body, $substitutionarrayfortest);
 
 		require_once DOL_DOCUMENT_ROOT."/core/class/CSMSFile.class.php";
-
-		$member = new Adherent($db);
-		$member->fetch($id);
 
 		try {
 			$smsfile = new CSMSFile($sendto, $smsfrom, $body, $deliveryreceipt, $deferred, $priority, $class);  // This define OvhSms->login, pass, session and account
@@ -272,6 +278,11 @@ if ($id) {
 	$formsms->param['models']='';
 	$formsms->param['id']=$object->id;
 	$formsms->param['returnurl']=$_SERVER["PHP_SELF"].'?id='.$object->id;
+
+	if (ovhFormSmsHasTemplates()) {	// Combo list of templates, only if supported by the version of Dolibarr
+		$formsms->withtemplates = 'member';
+		$formsms->substit = array_merge(ovhGetSmsSubstitutionArray($object), $formsms->substit);
+	}
 
 	$formsms->show_form('', 0);
 

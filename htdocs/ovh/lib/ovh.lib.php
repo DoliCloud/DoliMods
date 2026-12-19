@@ -97,3 +97,32 @@ function ovhsysadmin_prepare_head()
 
 	return $head;
 }
+
+
+/**
+ *  Return the array of substitution variables for the text of a SMS
+ *
+ *  @param	?CommonObject	$object		Object used for the substitution variables, or null
+ *  @return	array<string,string>		Array of substitution variables
+ */
+function ovhGetSmsSubstitutionArray($object)
+{
+	global $langs;
+
+	$substitutionarray = getCommonSubstitutionArray($langs, 0, null, $object);
+	complete_substitutions_array($substitutionarray, $langs, $object);
+
+	return $substitutionarray;
+}
+
+/**
+ *  Return if the FormSms class of Dolibarr can show the combo list of templates itself (property withtemplates)
+ *
+ *  @return	bool		True if FormSms supports the templates, false if not (no combo list is shown)
+ */
+function ovhFormSmsHasTemplates()
+{
+	include_once DOL_DOCUMENT_ROOT.'/core/class/html.formsms.class.php';
+
+	return property_exists('FormSms', 'withtemplates');
+}
