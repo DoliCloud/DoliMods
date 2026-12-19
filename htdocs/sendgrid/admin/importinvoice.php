@@ -105,7 +105,7 @@ $logindol=$user->login;
 $morejs = '';
 llxHeader('', $langs->trans('SendgridSetup'), '', '', '', '', $morejs, '', 0, 0);
 
-$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.$langs->trans("BackToModuleList").'</a>';
+$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.img_picto($langs->trans("BackToModuleList"), 'fa-arrow-left', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
 
 print_fiche_titre($langs->trans('SendgridSetup'), $linkback, 'setup');
 
