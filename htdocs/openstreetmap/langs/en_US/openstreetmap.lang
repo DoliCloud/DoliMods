@@ -9,6 +9,13 @@ OpenStreetMapEnableThisToolMembers=Activate this tools on Members cards
 OpenStreetMapZoomLevel=Zoom level by default (%s to %s)
 OpenStreetMapAddressNotDefined=Address is not enough defined to be geolocalized
 OpenStreetMapMapsAddressNotFound=Address was not found.
+# Columns added on the lists of third parties and contacts
+OpenStreetMapLatitude=Latitude
+OpenStreetMapLongitude=Longitude
+OpenStreetMapIsGeocoded=Geocoded
+OpenStreetMapLocated=Located
+OpenStreetMapNotGeocoded=Not geocoded
+OpenStreetMapGeocodedError=Geocoding error
 Module101160Name=OpenStreetMap
 Module101160Desc=Module to integrate OpenStreetMap tools with Dolibarr
 AboutInfo=This module is developed and distributed by Laurent Destailleur for DoliCloud, <a href="https://www.dolicloud.com?origin=dolimods">www.dolicloud.com</a> (A Dolibarr Preferred Partner company).
