@@ -14,7 +14,7 @@ See the file htdocs/modulename/core/modules/modModuleName.class.php, line $this-
 
 To report a vulnerability, for a private report, you can:
 
-- Send your report as an issue on https://github.com/Dolibarr/dolibarr/issues (Due to trouble to manage issue, we do not use GitHub security Advisories). 
+- Send your report as an issue on https://github.com/DoliCloud/dolimods/issues (Due to trouble to manage issue, we do not use GitHub security Advisories). 
 
 <!--
 - Send your report on Vulnerability Disclosure Program (VDP) [https://app.yogosha.com/cvd/dolibarr/10VxeNx6Ui3rSEhAgX63US](https://app.yogosha.com/cvd/dolibarr/10VxeNx6Ui3rSEhAgX63US) (recommended for everybody)
