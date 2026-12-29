@@ -98,6 +98,21 @@ function combineYamlFiles($files, $outputFile)
 }
 
 /**
+ * Remove the deprecation suffix from a numeric version used for packages.
+ * @param string $version Version read from the module descriptor.
+ * @return string Version without the _deprecated suffix.
+ */
+function normalizeModuleVersionForPackage($version)
+{
+	$version = trim($version);
+	$matches = array();
+	if (preg_match('/^(\d+(?:\.\d+)+)_deprecated$/', $version, $matches)) {
+		return $matches[1];
+	}
+	return $version;
+}
+
+/**
  * Completes auto tags in the YAML content.
  *
  * @param   string  $content        YAML content.
@@ -246,6 +261,11 @@ function completAutoTags($content, $modulePath)
 						$value = $version;
 						print "Found version into VERSION file: ".$version."\n";
 					}
+				}
+
+				if ($tag == 'current_version') {
+					$value = normalizeModuleVersionForPackage($value);
+					$version = $value;
 				}
 
 				if (!empty($value)) {
@@ -793,6 +813,8 @@ function detectModule()
 		$fileversion = getcwd().'/VERSION';
 		$version = trim(file_get_contents($fileversion));
 	}
+
+	$version = normalizeModuleVersionForPackage($version);
 
 	if (version_compare($version, '0.0.1', '>=') != 1) {
 		print "[fail] Error auto extract version fail\n";
