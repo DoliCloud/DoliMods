@@ -90,7 +90,10 @@ $page_name = "AlumniAbout";
 llxHeader('', $langs->trans($page_name), $help_url);
 
 // Subheader
-$linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.img_picto($langs->trans("BackToModuleList"), 'back', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
+$backtopageUrl = $backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1';
+// Validate backtopage is a relative internal URL to prevent open redirect
+$backtopageUrl = (preg_match('/^\//', $backtopageUrl) && !preg_match('/^\/\//', $backtopageUrl) && !preg_match('/^[a-z]+:/i', $backtopageUrl)) ? $backtopageUrl : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1';
+$linkback = '<a href="'.dolPrintHTMLForAttributeUrl($backtopageUrl).'">'.img_picto($langs->trans("BackToModuleList"), 'back', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
 
 print load_fiche_titre($langs->trans($page_name), $linkback, 'title_setup');
 

@@ -9,7 +9,7 @@
  */
 
 include_once DOL_DOCUMENT_ROOT.'/core/modules/mailings/modules_mailings.php';
-dol_include_once("/alumni/class/myobject.class.php");
+dol_include_once("/alumni/class/survey.class.php");
 
 
 /**
@@ -70,9 +70,9 @@ class mailing_mailing_alumni_selector1 extends MailingTargets
 		$s .= '<select name="filter_motivation" id="filter_motivation" class="flat maxwidth200">';
 		$s .= '<option value="none">&nbsp;</option>';
 		foreach ($arrayfields as $key => $val) {
-			$s .= '<option value="'.$key.'"';
-			$s .= (GETPOSTISSET('filter_motivation') && GETPOST('filter_motivation') == $key) ? ' selected="selected"' : '';
-			$s .= '>'.$val.'</option>';
+			$s .= '<option value="'.dolPrintHTMLForAttribute($key).'"';
+			$s .= (GETPOSTISSET('filter_motivation') && GETPOST('filter_motivation', 'alphanohtml') == $key) ? ' selected="selected"' : '';
+			$s .= '>'.dolPrintHTML($val).'</option>';
 		}
 		$s .= '</select>';
 		$s .= ajax_combobox('filter_motivation');
@@ -83,7 +83,7 @@ class mailing_mailing_alumni_selector1 extends MailingTargets
 
 		foreach ($extrafields->attributes[$tmp->table_element]['label'] as $key => $label) {
 			$s .= $langs->trans($label).' ';
-			$s .= '<input type="text" value="'.GETPOST($key).'" name="'.$key.'">';
+			$s .= '<input type="text" value="'.dolPrintHTMLForAttribute(GETPOST($key, 'alphanohtml')).'" name="'.dolPrintHTMLForAttribute($key).'">';
 			$s .= '<br>';
 		}
 
@@ -133,12 +133,13 @@ class mailing_mailing_alumni_selector1 extends MailingTargets
 		$extrafields->fetch_name_optionals_label($tmp->table_element);
 
 		foreach ($extrafields->attributes[$tmp->table_element]['label'] as $key => $label) {
-			if (GETPOSTISSET($key) && GETPOST($key) == '0') {
+			$keyvalue = GETPOST($key, 'alphanohtml');
+			if (GETPOSTISSET($key) && $keyvalue == '0') {
 				$sql .= " AND IFNULL(ase.".$this->db->sanitize($key).", 0) = 0";
-			} elseif (GETPOSTISSET($key) && GETPOST($key) != '' && $extrafields->attributes[$tmp->table_element]['type'][$key] == 'int') {
-				$sql .= " AND ase.".$this->db->sanitize($key)." = ".((int) GETPOST($key));
-			} elseif (GETPOSTISSET($key) && GETPOST($key) != '') {
-				$sql .= " AND ase.".$this->db->sanitize($key)." LIKE '".$this->db->escape(GETPOST($key))."'";
+			} elseif (GETPOSTISSET($key) && $keyvalue != '' && $extrafields->attributes[$tmp->table_element]['type'][$key] == 'int') {
+				$sql .= " AND ase.".$this->db->sanitize($key)." = ".((int) $keyvalue);
+			} elseif (GETPOSTISSET($key) && $keyvalue != '') {
+				$sql .= " AND ase.".$this->db->sanitize($key)." LIKE '".$this->db->escape($keyvalue)."'";
 			}
 		}
 

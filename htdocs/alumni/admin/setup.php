@@ -274,7 +274,10 @@ $page_name = "AlumniSetup";
 llxHeader('', $langs->trans($page_name), $help_url);
 
 // Subheader
-$linkback = '<a href="'.($backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">'.img_picto($langs->trans("BackToModuleList"), 'back', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
+$backtopageUrl = $backtopage ? $backtopage : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1';
+// Validate backtopage is a relative internal URL to prevent open redirect
+$backtopageUrl = (preg_match('/^\//', $backtopageUrl) && !preg_match('/^\/\//', $backtopageUrl) && !preg_match('/^[a-z]+:/i', $backtopageUrl)) ? $backtopageUrl : DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1';
+$linkback = '<a href="'.dolPrintHTMLForAttributeUrl($backtopageUrl).'">'.img_picto($langs->trans("BackToModuleList"), 'back', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
 
 print load_fiche_titre($langs->trans($page_name), $linkback, 'title_setup');
 
@@ -343,8 +346,8 @@ foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
 							if ($module->isEnabled()) {
 								dol_include_once('/'.$moduledir.'/class/'.strtolower($myTmpObjectKey).'.class.php');
 
-								print '<tr class="oddeven"><td>'.$module->name."</td><td>\n";
-								print $module->info($langs);
+								print '<tr class="oddeven"><td>'.dolPrintHTML($module->name)."</td><td>\n";
+								print dolPrintHTML($module->info($langs));
 								print '</td>';
 
 								// Show example of numbering model
@@ -352,11 +355,11 @@ foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
 								$tmp = $module->getExample();
 								if (preg_match('/^Error/', $tmp)) {
 									$langs->load("errors");
-									print '<div class="error">'.$langs->trans($tmp).'</div>';
+									print '<div class="error">'.dolPrintHTML($langs->trans($tmp)).'</div>';
 								} elseif ($tmp == 'NotConfigured') {
-									print $langs->trans($tmp);
+									print dolPrintHTML($langs->trans($tmp));
 								} else {
-									print $tmp;
+									print dolPrintHTML($tmp);
 								}
 								print '</td>'."\n";
 
@@ -377,7 +380,7 @@ foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
 
 								// Info
 								$htmltooltip = '';
-								$htmltooltip .= ''.$langs->trans("Version").': <b>'.$module->getVersion().'</b><br>';
+								$htmltooltip .= ''.$langs->trans("Version").': <b>'.dolPrintHTMLForAttribute($module->getVersion()).'</b><br>';
 
 								$nextval = $module->getNextValue($mytmpinstance);
 								if ("$nextval" != $langs->trans("NotAvailable")) {  // Keep " on nextval
@@ -386,9 +389,9 @@ foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
 										if (preg_match('/^Error/', $nextval) || $nextval == 'NotConfigured') {
 											$nextval = $langs->trans($nextval);
 										}
-										$htmltooltip .= $nextval.'<br>';
+										$htmltooltip .= dolPrintHTMLForAttribute($nextval).'<br>';
 									} else {
-										$htmltooltip .= $langs->trans($module->error).'<br>';
+										$htmltooltip .= dolPrintHTMLForAttribute($langs->trans($module->error)).'<br>';
 									}
 								}
 
@@ -480,12 +483,12 @@ foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
 
 									if ($modulequalified) {
 										print '<tr class="oddeven"><td width="100">';
-										print (empty($module->name) ? $name : $module->name);
+										print dolPrintHTML(empty($module->name) ? $name : $module->name);
 										print "</td><td>\n";
 										if (method_exists($module, 'info')) {
-											print $module->info($langs);
+											print dolPrintHTML($module->info($langs));
 										} else {
-											print $module->description;
+											print dolPrintHTML($module->description);
 										}
 										print '</td>';
 
@@ -515,12 +518,12 @@ foreach ($myTmpObjects as $myTmpObjectKey => $myTmpObjectArray) {
 										print '</td>';
 
 										// Info
-										$htmltooltip = ''.$langs->trans("Name").': '.$module->name;
-										$htmltooltip .= '<br>'.$langs->trans("Type").': '.($module->type ? $module->type : $langs->trans("Unknown"));
+										$htmltooltip = ''.$langs->trans("Name").': '.dolPrintHTMLForAttribute($module->name);
+										$htmltooltip .= '<br>'.$langs->trans("Type").': '.dolPrintHTMLForAttribute($module->type ? $module->type : $langs->trans("Unknown"));
 										if ($module->type == 'pdf') {
-											$htmltooltip .= '<br>'.$langs->trans("Width").'/'.$langs->trans("Height").': '.$module->page_largeur.'/'.$module->page_hauteur;
+											$htmltooltip .= '<br>'.$langs->trans("Width").'/'.$langs->trans("Height").': '.((int) $module->page_largeur).'/'.((int) $module->page_hauteur);
 										}
-										$htmltooltip .= '<br>'.$langs->trans("Path").': '.preg_replace('/^\//', '', $realpath).'/'.$file;
+										$htmltooltip .= '<br>'.$langs->trans("Path").': '.dolPrintHTMLForAttribute(preg_replace('/^\//', '', $realpath).'/'.$file);
 
 										$htmltooltip .= '<br><br><u>'.$langs->trans("FeaturesSupported").':</u>';
 										$htmltooltip .= '<br>'.$langs->trans("Logo").': '.yn($module->option_logo, 1, 1);

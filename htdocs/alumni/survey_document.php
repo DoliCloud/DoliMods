@@ -90,7 +90,7 @@ $langs->loadLangs(array("alumni@alumni", "companies", "other", "mails"));
 
 // Get parameters
 $action  = GETPOST('action', 'aZ09');
-$confirm = GETPOST('confirm');
+$confirm = GETPOST('confirm', 'alpha');
 $id  = (GETPOST('socid', 'int') ? GETPOST('socid', 'int') : GETPOST('id', 'int'));
 $ref = GETPOST('ref', 'alpha');
 

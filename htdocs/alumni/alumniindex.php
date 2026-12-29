@@ -77,18 +77,12 @@ if (isset($user->socid) && $user->socid > 0) {
 }
 
 // Security check (enable the most restrictive one)
-//if ($user->socid > 0) accessforbidden();
-//if ($user->socid > 0) $socid = $user->socid;
-//if (!isModEnabled('alumni')) {
-//	accessforbidden('Module not enabled');
-//}
-//if (! $user->hasRight('alumni', 'myobject', 'read')) {
-//	accessforbidden();
-//}
-//restrictedArea($user, 'alumni', 0, 'alumni_myobject', 'myobject', '', 'rowid');
-//if (empty($user->admin)) {
-//	accessforbidden('Must be admin');
-//}
+if (!isModEnabled('alumni')) {
+	accessforbidden('Module not enabled');
+}
+if (!$user->hasRight('alumni', 'survey', 'read')) {
+	accessforbidden();
+}
 
 
 /*

@@ -99,10 +99,10 @@ if (GETPOST('actioncode', 'array')) {
 		$actioncode = '0';
 	}
 } else {
-	$actioncode = GETPOST("actioncode", "alpha", 3) ? GETPOST("actioncode", "alpha", 3) : (GETPOST("actioncode") == '0' ? '0' : getDolGlobalString('AGENDA_DEFAULT_FILTER_TYPE_FOR_OBJECT'));
+	$actioncode = GETPOST("actioncode", "alpha", 3) ? GETPOST("actioncode", "alpha", 3) : (GETPOST("actioncode", 'alpha') == '0' ? '0' : getDolGlobalString('AGENDA_DEFAULT_FILTER_TYPE_FOR_OBJECT'));
 }
-$search_rowid = GETPOST('search_rowid');
-$search_agenda_label = GETPOST('search_agenda_label');
+$search_rowid = GETPOST('search_rowid', 'int');
+$search_agenda_label = GETPOST('search_agenda_label', 'alphanohtml');
 
 $limit = GETPOST('limit', 'int') ? GETPOST('limit', 'int') : $conf->liste_limit;
 $sortfield = GETPOST('sortfield', 'aZ09comma');
@@ -170,7 +170,12 @@ if ($reshook < 0) {
 if (empty($reshook)) {
 	// Cancel
 	if (GETPOST('cancel', 'alpha') && !empty($backtopage)) {
-		header("Location: ".$backtopage);
+		// Validate backtopage is a relative internal URL to prevent open redirect
+		if (preg_match('/^\//', $backtopage) && !preg_match('/^\/\//', $backtopage) && !preg_match('/^[a-z]+:/i', $backtopage)) {
+			header("Location: ".$backtopage);
+		} else {
+			header("Location: ".dol_buildpath('/alumni/survey_list.php', 1));
+		}
 		exit;
 	}
 

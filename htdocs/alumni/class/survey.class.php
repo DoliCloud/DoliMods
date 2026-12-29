@@ -551,13 +551,12 @@ class Survey extends CommonObject
 			return 0;
 		}
 
-		/* if (! ((!getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','write'))
-		 || (getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && !empty($user->rights->alumni->survey->survey_advance->validate))))
-		 {
-		 $this->error='NotEnoughPermissions';
-		 dol_syslog(get_class($this)."::valid ".$this->error, LOG_ERR);
-		 return -1;
-		 }*/
+		// Check permissions
+		if (!$user->hasRight('alumni', 'survey', 'write')) {
+			$this->error = 'NotEnoughPermissions';
+			dol_syslog(get_class($this)."::validate ".$this->error, LOG_ERR);
+			return -1;
+		}
 
 		$now = dol_now();
 
@@ -672,12 +671,11 @@ class Survey extends CommonObject
 			return 0;
 		}
 
-		/* if (! ((!getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','write'))
-		 || (getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','alumni_advance','validate'))))
-		 {
-		 $this->error='Permission denied';
-		 return -1;
-		 }*/
+		// Check permissions
+		if (!$user->hasRight('alumni', 'survey', 'write')) {
+			$this->error = 'Permission denied';
+			return -1;
+		}
 
 		return $this->setStatusCommon($user, self::STATUS_DRAFT, $notrigger, 'MYOBJECT_UNVALIDATE');
 	}
@@ -696,12 +694,11 @@ class Survey extends CommonObject
 			return 0;
 		}
 
-		/* if (! ((!getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','write'))
-		 || (getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','alumni_advance','validate'))))
-		 {
-		 $this->error='Permission denied';
-		 return -1;
-		 }*/
+		// Check permissions
+		if (!$user->hasRight('alumni', 'survey', 'write')) {
+			$this->error = 'Permission denied';
+			return -1;
+		}
 
 		return $this->setStatusCommon($user, self::STATUS_CANCELED, $notrigger, 'MYOBJECT_CANCEL');
 	}
@@ -720,13 +717,11 @@ class Survey extends CommonObject
 			return 0;
 		}
 
-		/*if (! ((!getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','write'))
-		 || (getDolGlobalInt('MAIN_USE_ADVANCED_PERMS') && $user->hasRight('alumni','alumni_advance','validate'))))
-		 {
-		 $this->error='Permission denied';
-		 return -1;
-		 }*/
-
+		// Check permissions
+		if (!$user->hasRight('alumni', 'survey', 'write')) {
+			$this->error = 'Permission denied';
+			return -1;
+		}
 
 		return $this->setStatusCommon($user, self::STATUS_VALIDATED, $notrigger, 'MYOBJECT_REOPEN');
 	}
