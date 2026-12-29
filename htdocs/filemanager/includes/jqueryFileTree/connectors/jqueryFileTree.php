@@ -16,6 +16,12 @@
 // Output a list of files for jQuery File Tree
 //
 
+// Sample script of the library, not used by the module: direct access is forbidden
+if (!defined('DOL_DOCUMENT_ROOT')) {
+	http_response_code(403);
+	exit;
+}
+
 $_POST['dir'] = urldecode($_POST['dir']);
 
 if ( file_exists($root . $_POST['dir']) ) {

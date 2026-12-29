@@ -128,9 +128,9 @@ if (($action == 'add' || $action == 'update') && ! GETPOST("cancel")) {
 
 			$sql = "INSERT INTO ".MAIN_DB_PREFIX."submitew_targets (label,targetcode,langcode,titlelength,descshortlength,desclonglength,login,pass,url)";
 			$sql.= " VALUES ('".$db->escape(GETPOST('label'.$id))."', '".$db->escape(GETPOST('type'.$id))."', '".$db->escape(GETPOST('langcode'.$id))."',";
-			$sql.= " '".(GETPOST('titlelength'.$id)!=''?GETPOST('titlelength'.$id):-1)."',";
-			$sql.= " '".(GETPOST('descshortlength'.$id)!=''?GETPOST('descshortlength'.$id):-1)."',";
-			$sql.= " '".(GETPOST('desclonglength'.$id)!=''?GETPOST('desclonglength'.$id):-1)."',";
+			$sql.= " '".(GETPOST('titlelength'.$id)!=''?((int) GETPOST('titlelength'.$id)):-1)."',";
+			$sql.= " '".(GETPOST('descshortlength'.$id)!=''?((int) GETPOST('descshortlength'.$id)):-1)."',";
+			$sql.= " '".(GETPOST('desclonglength'.$id)!=''?((int) GETPOST('desclonglength'.$id)):-1)."',";
 			$sql.= " ".(GETPOST('login'.$id)!=''?"'".$db->escape(GETPOST('login'.$id))."'":"null").",";
 			$sql.= " ".(GETPOST('pass'.$id)!=''?"'".$db->escape(GETPOST('pass'.$id))."'":"null").",";
 			$sql.= " ".($url!=''?"'".$db->escape($url)."'":"null");
@@ -158,13 +158,13 @@ if (($action == 'add' || $action == 'update') && ! GETPOST("cancel")) {
 			$sql.= " SET label='".$db->escape(GETPOST('label'.$id))."',";
 			$sql.= " targetcode = '".$db->escape(GETPOST('type'.$id))."',";
 			$sql.= " langcode = '".$db->escape(GETPOST('langcode'.$id))."',";
-			$sql.= " titlelength = '".(GETPOST('titlelength'.$id)!=''?GETPOST('titlelength'.$id):-1)."',";
-			$sql.= " descshortlength = '".(GETPOST('descshortlength'.$id)!=''?GETPOST('descshortlength'.$id):-1)."',";
-			$sql.= " desclonglength = '".(GETPOST('desclonglength'.$id)!=''?GETPOST('desclonglength'.$id):-1)."',";
+			$sql.= " titlelength = '".(GETPOST('titlelength'.$id)!=''?((int) GETPOST('titlelength'.$id)):-1)."',";
+			$sql.= " descshortlength = '".(GETPOST('descshortlength'.$id)!=''?((int) GETPOST('descshortlength'.$id)):-1)."',";
+			$sql.= " desclonglength = '".(GETPOST('desclonglength'.$id)!=''?((int) GETPOST('desclonglength'.$id)):-1)."',";
 			$sql.= " login = ".(GETPOST('login'.$id)!=''?"'".$db->escape(GETPOST('login'.$id))."'":"null").",";
 			$sql.= " pass = ".(GETPOST('pass'.$id)!=''?"'".$db->escape(GETPOST('pass'.$id))."'":"null").",";
 			$sql.= " url = ".(GETPOST('url'.$id)!=''?"'".$db->escape(GETPOST('url'.$id))."'":"null");
-			$sql.= " WHERE rowid = ".$id;
+			$sql.= " WHERE rowid = ".((int) $id);
 			$resql=$db->query($sql);
 
 			if ($resql) {
@@ -189,7 +189,7 @@ if (($action == 'add' || $action == 'update') && ! GETPOST("cancel")) {
 
 if ($action == 'delete') {
 	$sql = "DELETE FROM ".MAIN_DB_PREFIX."submitew_targets";
-	$sql.= " WHERE rowid = ".$id;
+	$sql.= " WHERE rowid = ".((int) $id);
 	$resql=$db->query($sql);
 	if ($resql) {
 	} else {

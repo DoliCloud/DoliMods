@@ -8,9 +8,9 @@
  * @package   PSI_Output
  * @author    Damien Roth <iysaak@users.sourceforge.net>
  * @copyright 2009 phpSysInfo
- * @license   http://opensource.org/licenses/gpl-2.0.php GNU General Public License
+ * @license   http://opensource.org/licenses/gpl-2.0.php GNU General Public License version 2, or (at your option) any later version
  * @version   SVN: $Id: class.Output.inc.php 315 2009-09-02 15:48:31Z bigmichi1 $
- * @link      http://phpsysinfo.sourceforge.net
+ * @link      http://phpsysinfo.github.io/phpsysinfo
  */
 /**
  * basic output functions for all output formats
@@ -19,23 +19,23 @@
  * @package   PSI_Output
  * @author    Damien Roth <iysaak@users.sourceforge.net>
  * @copyright 2009 phpSysInfo
- * @license   http://opensource.org/licenses/gpl-2.0.php GNU General Public License
+ * @license   http://opensource.org/licenses/gpl-2.0.php GNU General Public License version 2, or (at your option) any later version
  * @version   Release: 3.0
- * @link      http://phpsysinfo.sourceforge.net
+ * @link      http://phpsysinfo.github.io/phpsysinfo
  */
 class Template
 {
 	/**
 	 * Vars used in the template
 	 *
-	 * @Array
+	 * @var array
 	 */
 	private $_vars;
 
 	/**
 	 * Template file
 	 *
-	 * @String
+	 * @var string
 	 */
 	private $_file;
 
@@ -44,7 +44,7 @@ class Template
 	 *
 	 * @param String $file the template file name
 	 */
-	public function __construct($file = null)
+	public function __construct($file=null)
 	{
 		$this->_file = $file;
 		$this->_vars = array();
@@ -53,8 +53,8 @@ class Template
 	/**
 	 * Set a template variable.
 	 *
-	 * @param string variable name
-	 * @param string variable value
+	 * @param string                $name  variable name
+	 * @param string|array|Template $value variable value
 	 */
 	public function set($name, $value)
 	{
@@ -68,7 +68,7 @@ class Template
 	 *
 	 * @return string
 	 */
-	public function fetch($file = null)
+	public function fetch($file=null)
 	{
 		if (!$file) {
 			$file = $this->_file;
@@ -80,7 +80,7 @@ class Template
 		// Start output buffering
 		ob_start();
 
-		include APP_ROOT.$file;
+		include(PSI_APP_ROOT.$file);
 
 		// Get the contents of the buffer
 		$contents = ob_get_contents();

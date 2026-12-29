@@ -45,6 +45,7 @@ $langs->load("saftpt@saftpt");
 if ($user->societe_id > 0) accessforbidden();
 
 $action=GETPOST('action', 'alpha');
+if (!$user->hasRight('saftpt', 'exesaftpt', $action == 'create' ? 'write' : 'read')) accessforbidden();
 $step=GETPOST("step")?GETPOST("step"):1;
 
 $user_id = $user->id;

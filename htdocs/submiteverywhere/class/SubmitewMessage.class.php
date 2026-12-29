@@ -21,7 +21,7 @@
  *      \ingroup    mymodule othermodule1 othermodule2
  *      \brief      This file is an example for a CRUD class file (Create/Read/Update/Delete)
  *		\author		Put author name here
- *		\remarks	Initialy built by build_class_from_table on 2011-12-17 12:46
+ *		\remarks	Initially built by build_class_from_table on 2011-12-17 12:46
  */
 
 // Put here all includes required by your class file
@@ -33,7 +33,7 @@
 /**
  *      \class      SubmitewMessage
  *      \brief      Put here description of your class
- *		\remarks	Initialy built by build_class_from_table on 2011-12-17 12:46
+ *		\remarks	Initially built by build_class_from_table on 2011-12-17 12:46
  */
 class SubmitewMessage // extends CommonObject
 {
@@ -254,7 +254,7 @@ class SubmitewMessage // extends CommonObject
 
 
 		$sql.= " FROM ".MAIN_DB_PREFIX."submitew_message as t";
-		$sql.= " WHERE t.rowid = ".$id;
+		$sql.= " WHERE t.rowid = ".((int) $id);
 
 		dol_syslog(get_class($this)."::fetch sql=".$sql, LOG_DEBUG);
 		$resql=$this->db->query($sql);

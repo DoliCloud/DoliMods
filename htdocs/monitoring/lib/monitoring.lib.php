@@ -19,7 +19,7 @@
 
 /**
  *  \file       htdocs/monitoring/lib/monitoring.lib.php
- *  \brief      Ensemble de fonctions de base pour le module Monitoring
+ *  \brief      Set of basic functions for module Monitoring
  *  \ingroup    monitoring
  *  \version    $Id: monitoring.lib.php,v 1.10 2011/04/13 21:18:58 eldy Exp $
  */
@@ -29,7 +29,7 @@ $linktohelp='EN:Module_Monitoring_En|FR:Module_Monitoring|ES:Modulo_Monitoring';
 
 
 /**
- *	Prepare head fot tabs
+ *	Prepare head for tabs
  *
  *	@param	Object	$object		Object probe
  *	@return	array				Array of tabs headers
@@ -64,8 +64,8 @@ function getListOfProbes($active = 1, $forceprobeid = 0)
 	$sql ="SELECT rowid, groupname, title, typeprot, url, url_params, useproxy, checkkey, frequency, maxval, active, status, lastreset,";
 	$sql.=" oldesterrordate, oldesterrortext";
 	$sql.=" FROM ".MAIN_DB_PREFIX."monitoring_probes";
-	$sql.=" WHERE active = ".$active;
-	if ($forceprobeid) $sql.=" AND rowid = ".$forceprobeid;
+	$sql.=" WHERE active = ".((int) $active);
+	if ($forceprobeid) $sql.=" AND rowid = ".((int) $forceprobeid);
 	$sql.=" ORDER BY rowid";
 
 	dol_syslog("probes", LOG_DEBUG);
@@ -212,27 +212,27 @@ function execute_probe($object, $ch, $client)
 		if ($content === false) $result.='Failed to get response, reason is: '.curl_error($ch);
 		elseif (! empty($object['checkkey'])) {
 			if (preg_match('/'.preg_quote($object['checkkey']).'/', $content)) $found=1;
-			else $result.='Failed to find string "'.$object['checkkey'].'" into reponse string.';
+			else $result.='Failed to find string "'.$object['checkkey'].'" into response string.';
 		}
 	}
 	// Protocol TCPIP
 	if ($object['typeprot'] == 'SOCKET' && preg_match('/^tcp/i', $object['url'])) {
 		$resultat=0;
 		$tmparray=explode(':', $object['url']);
-		$adresse=preg_replace('/\//', '', $tmparray[1]);
+		$address=preg_replace('/\//', '', $tmparray[1]);
 		$service_port=$tmparray[2];
-		//print 'adress='.$adresse.' port='.$service_port."\n";
+		//print 'address='.$address.' port='.$service_port."\n";
 		try {
 			$socket = socket_create(AF_INET, SOCK_STREAM, SOL_TCP);
 			if ($socket) {
 				//socket_set_option($socket, SOL_SOCKET, SO_SNDTIMEO, array('sec' => $seconds, 'usec' => $milliseconds));
-				$resultat = socket_connect($socket, $adresse, $service_port);
+				$resultat = socket_connect($socket, $address, $service_port);
 				socket_close($socket);
 			} else {
 				$result.='Failed to create client socket TCP, reason is: '.socket_strerror(socket_last_error())."\n";
 			}
 		} catch (Exception $e) {
-			$result.='Failed to connect to address='.$adresse.' port='.$service_port.', reason is: '.$e->getMessage()."\n";
+			$result.='Failed to connect to address='.$address.' port='.$service_port.', reason is: '.$e->getMessage()."\n";
 		}
 		if ($resultat < 0) {
 			$result.='Failed to connect using socket. Reason is: '.socket_strerror($resultat);
@@ -261,7 +261,7 @@ function execute_probe($object, $ch, $client)
 		if ($content === false) $result.='Failed to get response, reason is: '.curl_error($ch);
 		elseif (! empty($object['checkkey'])) {
 			if (preg_match('/'.preg_quote($object['checkkey']).'/', $content)) $found=1;
-			else $result.='Failed to find string "'.$object['checkkey'].'" into reponse string.';
+			else $result.='Failed to find string "'.$object['checkkey'].'" into response string.';
 		}
 
 		/*
@@ -317,7 +317,7 @@ if (! function_exists('rrd_create')) {
 
 		$outputfile=$fname.'.out';
 
-		// Parameteres execution
+		// Parameters execution
 		$command=$conf->global->MONITORING_COMMANDLINE_TOOL;
 		if (preg_match("/\s/", $command)) $command=escapeshellarg($command);	// Use quotes on command
 
@@ -368,7 +368,7 @@ if (! function_exists('rrd_create')) {
 
 		$outputfile=$fname.'.out';
 
-		// Parameteres execution
+		// Parameters execution
 		$command=$conf->global->MONITORING_COMMANDLINE_TOOL;
 		if (preg_match("/\s/", $command)) $command=escapeshellarg($command);	// Use quotes on command
 
@@ -417,7 +417,7 @@ if (! function_exists('rrd_create')) {
 
 		$outputfile=$fileimage.'.out';
 
-		// Parametres execution
+		// Parameters execution
 		$command=$conf->global->MONITORING_COMMANDLINE_TOOL;
 		if (preg_match("/\s/", $command)) $command=escapeshellarg($command);	// Use quotes on command
 

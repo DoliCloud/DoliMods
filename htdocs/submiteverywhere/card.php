@@ -56,6 +56,9 @@ $langs->load("mails");
 $langs->load("submiteverywhere@submiteverywhere");
 
 //if (! $user->rights->mailing->lire || $user->societe_id > 0) accessforbidden();
+if (!$user->hasRight('submiteverywhere', 'read') || $user->socid > 0) accessforbidden();
+// All actions of this page create, modify or send a message
+if (($action || !empty($_POST)) && !$user->hasRight('submiteverywhere', 'create')) accessforbidden();
 
 $message = '';
 

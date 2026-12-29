@@ -71,6 +71,8 @@ $fileimage[4]=$id.'/monitoring-1y.png';
  * Actions
  */
 
+if (in_array($action, array('create', 'reinit')) && !$user->hasRight('monitoring', 'create')) accessforbidden();
+
 if ($action == 'create') {
 	$probe=new Monitoring_probes($db);
 	$result=$probe->fetch($id);

@@ -79,6 +79,10 @@ if (preg_match('/\.\./', $selecteddir) || preg_match('/[<>|]/', $selecteddir)) {
 if (! $user->hasRight('filemanager', 'read')) {
 	accessforbidden();
 }
+$filemanagerroots=new FilemanagerRoots($db);
+if (! $filemanagerroots->isPathAllowed($selecteddir)) {
+	accessforbidden();
+}
 
 
 

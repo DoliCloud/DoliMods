@@ -141,7 +141,10 @@ if (GETPOST('action')=='deletefile') {
 		setEventMessages($langs->trans("NotEnoughPermissions"), null, 'errors');
 	} else {
 		$filetodelete=GETPOST('file');
-		if (! dol_is_file($filetodelete)) {
+		$filemanagerroots=new FilemanagerRoots($db);
+		if (! $filemanagerroots->isPathAllowed($filetodelete, (int) $id)) {
+			accessforbidden();
+		} elseif (! dol_is_file($filetodelete)) {
 			$langs->load("errors");
 			setEventMessages($langs->trans("ErrorFileNotFound", $filetodelete), null, 'errors');
 		} else {
@@ -161,7 +164,10 @@ if (GETPOST('action')=='deletedir') {
 		setEventMessages($langs->trans("NotEnoughPermissions"), null, 'errors');
 	} else {
 		$dirtodelete=GETPOST('dir');
-		if (! dol_is_dir($dirtodelete)) {
+		$filemanagerroots=new FilemanagerRoots($db);
+		if (! $filemanagerroots->isPathAllowed($dirtodelete, (int) $id)) {
+			accessforbidden();
+		} elseif (! dol_is_dir($dirtodelete)) {
 			$langs->load("errors");
 			setEventMessages($langs->trans("ErrorDirNotFound", $dirtodelete), null, 'errors');
 		} else {

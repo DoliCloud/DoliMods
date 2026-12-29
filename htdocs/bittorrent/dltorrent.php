@@ -14,7 +14,7 @@ require_once "config.php";
 
 
 //if hash isn't of length 40, don't even bother connecting to database
-if (strlen($_GET['hash']) != 40) {
+if (empty($_GET['hash']) || !is_string($_GET['hash']) || !preg_match('/^[0-9a-f]{40}$/i', $_GET['hash'])) {
 	header("index.php");
 	exit();
 }

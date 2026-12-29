@@ -31,7 +31,7 @@
 /**
  *      \class      Filemanager_roots
  *      \brief      Put here description of your class
- *		\remarks	Initialy built by build_class_from_table on 2010-08-17 13:30
+ *		\remarks	Initially built by build_class_from_table on 2010-08-17 13:30
  */
 class FilemanagerRoots // extends CommonObject
 {
@@ -184,6 +184,49 @@ class FilemanagerRoots // extends CommonObject
 			dol_syslog(get_class($this)."::fetch ".$this->error, LOG_ERR);
 			return -1;
 		}
+	}
+
+
+	/**
+	 *  Check that a path is a root directory of the setup of current entity, or is inside one of them
+	 *
+	 *  @param	string	$path		Full path of file or directory to check
+	 *  @param	int		$rootid		Id of the only root allowed, 0 to allow all roots of current entity
+	 *  @return bool				True if path is allowed, false if not
+	 */
+	public function isPathAllowed($path, $rootid = 0)
+	{
+		global $conf;
+
+		$path = str_replace("\\", "/", (string) $path);
+		if ($path === '' || preg_match('/\.\./', $path) || preg_match('/[<>|]/', $path)) {
+			return false;
+		}
+
+		$sql = "SELECT rootpath FROM ".MAIN_DB_PREFIX."filemanager_roots";
+		$sql.= " WHERE entity = ".((int) $conf->entity);
+		if ($rootid) $sql.= " AND rowid = ".((int) $rootid);
+
+		$resql = $this->db->query($sql);
+		if (! $resql) {
+			$this->error="Error ".$this->db->lasterror();
+			dol_syslog(get_class($this)."::isPathAllowed ".$this->error, LOG_ERR);
+			return false;
+		}
+
+		$allowed = false;
+		while ($obj = $this->db->fetch_object($resql)) {
+			$root = str_replace("\\", "/", trim((string) $obj->rootpath));
+			if ($root === '') continue;
+			$root = rtrim($root, '/');		// The separator is added back into test, so /dir does not match /dir2
+			if ($path === $root || strpos($path, $root.'/') === 0) {
+				$allowed = true;
+				break;
+			}
+		}
+		$this->db->free($resql);
+
+		return $allowed;
 	}
 
 

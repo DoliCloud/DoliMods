@@ -42,6 +42,12 @@ if (! $res) die("Include of main fails");
 
 include_once DOL_DOCUMENT_ROOT."/core/class/html.formfile.class.php";
 include_once DOL_DOCUMENT_ROOT."/core/lib/files.lib.php";
+
+// Security check (must be done before including config.php that launches system commands)
+if (!isModEnabled('scanner') || $user->socid > 0) {
+	accessforbidden();
+}
+
 include_once "./functions.php";
 include_once "./config.php";        // We can't use dol_include once for this because it set global variables used into this page, so we use relateive path
 
@@ -150,7 +156,7 @@ if ($error_input == 0) {
 	// preview
 	if (GETPOST('actionpreview')) {
 		$preview_images = $TMP_PREFIX."preview_".$sid.".jpg";
-		$cmd_device = escapeshellcmd($SCANIMAGE)." -d ".escapeshellarg(str_replace('"', '', $scanner))." --resolution ".$PREVIEW_DPI."dpi -l 0mm -t 0mm -x ".$PREVIEW_WIDTH_MM."mm -y ".$PREVIEW_HEIGHT_MM."mm".$cmd_mode.$cmd_negative.$cmd_quality_cal.$cmd_brightness.$cmd_usr_opt." 2> ".escapeshellarg(str_replace('"', '', $tmplog))." | ".$PNMTOJPEG." --quality=50 > \"".$preview_images."\"";
+		$cmd_device = escapeshellcmd($SCANIMAGE)." -d ".escapeshellarg(str_replace('"', '', $scanner))." --resolution ".$PREVIEW_DPI."dpi -l 0mm -t 0mm -x ".$PREVIEW_WIDTH_MM."mm -y ".$PREVIEW_HEIGHT_MM."mm".$cmd_mode.$cmd_negative.$cmd_quality_cal.$cmd_brightness.$cmd_usr_opt." 2> ".escapeshellarg(str_replace('"', '', $tmplog))." | ".$PNMTOJPEG." --quality=50 > ".escapeshellarg($preview_images);
 		//$cmd_device = escapeshellcmd($SCANIMAGE).' 2> '.escapeshellarg(str_replace('"','',$tmplog));
 	}
 
@@ -160,20 +166,20 @@ if ($error_input == 0) {
 		$file_save_image = 1;
 
 		if ($format == "jpg") {
-			$cmd_device = $cmd_scan." | {$PNMTOJPEG} --quality=100 > \"".$file_save."\"";
+			$cmd_device = $cmd_scan." | {$PNMTOJPEG} --quality=100 > ".escapeshellarg($file_save);
 		}
 		if ($format == "pnm") {
-			$cmd_device = $cmd_scan." > \"".$file_save."\"";
+			$cmd_device = $cmd_scan." > ".escapeshellarg($file_save);
 		}
 		if ($format == "tif") {
-			$cmd_device = $cmd_scan." | {$PNMTOTIFF} > \"".$file_save."\"";
+			$cmd_device = $cmd_scan." | {$PNMTOTIFF} > ".escapeshellarg($file_save);
 		}
 	}
 
 	// ocr
 	if (GETPOST('actionocr')) {
 		$file_save = $file_base . ".txt";
-		$cmd_device = $cmd_scan." | ".$OCR." - > \"".$file_save."\"";
+		$cmd_device = $cmd_scan." | ".$OCR." - > ".escapeshellarg($file_save);
 	}
 }
 
@@ -396,8 +402,8 @@ print  '<br>';
 print  '<hr>';
 
 if ($cmd_device) {
-	print  "# ".$cmd_device."<br>\n";
-	print dol_nl2br($rescmd);
+	print  "# ".dol_escape_htmltag($cmd_device)."<br>\n";
+	print dol_nl2br(dol_escape_htmltag($rescmd, 0, 1));
 	print  '<hr>';
 }
 

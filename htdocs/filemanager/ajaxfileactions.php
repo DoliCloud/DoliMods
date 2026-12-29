@@ -70,6 +70,7 @@ $original_file = isset($_GET["file"])?$_GET["file"]:'';
 $modulepart = isset($_GET["modulepart"])?$_GET["modulepart"]:'';
 $urlsource = isset($_GET["urlsource"])?$_GET["urlsource"]:'';
 $rootpath = isset($_GET["rootpath"])?$_GET["rootpath"]:'';
+$rootid = (int) $rootpath;		// Only the id of a root is allowed, never a path
 
 // Define mime type
 $type = 'application/octet-stream';
@@ -103,11 +104,11 @@ $accessallowed=0;
 $sqlprotectagainstexternals='';
 if ($modulepart) {
 	// Wrapping for filemanager
-	if ($modulepart == 'filemanager') {
+	if ($modulepart == 'filemanager' && $rootid > 0) {
 		$dirnameslash=str_replace(array("\\","/"), "/", dirname($original_file));
 		$rootpathslash=str_replace(array("\\","/"), "/", $rootpath);
 		//print 'dirnameslash='.$dirnameslash.' rootpathslash='.$rootpathslash;
-		if (preg_match('/^'.preg_quote($rootpathslash, '/').'/', $dirnameslash)) {
+		if ($filemanagerroots->isPathAllowed($original_file, $rootid)) {
 			$accessallowed=1;
 		}
 	}
@@ -146,6 +147,7 @@ if (preg_match('/\.\./', $original_file) || preg_match('/[<>|]/', $original_file
 
 // Check permissions
 if (! $user->hasRight('filemanager', 'read')) accessforbidden();
+if (in_array($action, array('newdir', 'newfile', 'save')) && ! $user->hasRight('filemanager', 'create')) accessforbidden();
 
 
 

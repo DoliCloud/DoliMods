@@ -108,7 +108,7 @@ $filemanagerroots=new FilemanagerRoots($db);
 if (! empty($rootpath) && is_numeric($rootpath)) {
 	$result=$filemanagerroots->fetch((int) $rootpath);
 	//var_dump($filemanagerroots);
-	$rootpath=$filemanagerroots->rootpath;	// $rootpath is now the path of the root loaded from database
+	$rootpath=($filemanagerroots->entity == $conf->entity ? $filemanagerroots->rootpath : '');	// $rootpath is now the path of the root loaded from database
 } else {
 	$rootpath='';	// Never trust a rootpath provided as a string into URL, only a root id is allowed
 }
@@ -133,7 +133,7 @@ if ($modulepart) {
 			$rootpathsarray[]=$rootpath;
 		} else {
 			// No root id provided, so we check the file is inside one of the roots declared into the filemanager setup
-			$sqlrootpaths = "SELECT rootpath FROM ".MAIN_DB_PREFIX."filemanager_roots";
+			$sqlrootpaths = "SELECT rootpath FROM ".MAIN_DB_PREFIX."filemanager_roots WHERE entity = ".((int) $conf->entity);
 			$resqlrootpaths = $db->query($sqlrootpaths);
 			if ($resqlrootpaths) {
 				while ($objrootpath = $db->fetch_object($resqlrootpaths)) {
@@ -204,6 +204,7 @@ if (! dol_is_file($original_file_osencoded)) {
 }
 
 // Permissions are ok and file found
+header('Content-Security-Policy: sandbox');	// Javascript of a HTML or SVG file must never be executed
 if ($type) {
 	//print "eeee".$type;exit;
 	header('Content-Disposition: inline; filename="'.basename($original_file).'"');

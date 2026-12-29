@@ -27,6 +27,7 @@ require '../main.inc.php';
 /**
  * @var Translate $langs
  * @var Conf $conf
+ * @var User $user
  */
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
@@ -40,11 +41,17 @@ if ($user->societe_id > 0) {
 }
 
 $action=GETPOST('action', 'alpha');
+
 $sortfield = GETPOST("sortfield", 'aZ09comma');
 $sortorder = GETPOST("sortorder", 'aZ09comma');
 
 if (!$sortorder) $sortorder='desc';
 if (!$sortfield) $sortfield='name';
+
+if (!$user->hasRight('saftpt', 'exesaftpt', 'read') || $user->socid > 0) accessforbidden();
+if ($action == 'delete' && !$user->hasRight('saftpt', 'exesaftpt', 'write')) accessforbidden();
+
+
 /*
  * Actions
  */

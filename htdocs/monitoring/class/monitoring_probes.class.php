@@ -30,7 +30,7 @@ require_once DOL_DOCUMENT_ROOT."/core/class/commonobject.class.php";
 
 /**
  *  Put here description of your class
- *	Initialy built by build_class_from_table on 2011-03-08 23:24
+ *	Initially built by build_class_from_table on 2011-03-08 23:24
  */
 class Monitoring_probes extends CommonObject
 {
@@ -120,9 +120,9 @@ class Monitoring_probes extends CommonObject
 		$sql.= " ".(! isset($this->useproxy)?'NULL':"'".$this->db->escape($this->useproxy)."'").",";
 		$sql.= " ".(! isset($this->checkkey)?'NULL':"'".$this->db->escape($this->checkkey)."'").",";
 		$sql.= " ".(! isset($this->maxvalue)?'NULL':"'".$this->db->escape($this->maxvalue)."'").",";
-		$sql.= " ".(! isset($this->frequency)?'NULL':"'".$this->frequency."'").",";
-		$sql.= " ".(! isset($this->active)?'NULL':"'".$this->active."'").",";
-		$sql.= " ".(! isset($this->status)?'NULL':"'".$this->status."'").",";
+		$sql.= " ".(! isset($this->frequency)?'NULL':((int) $this->frequency)).",";
+		$sql.= " ".(! isset($this->active)?'NULL':((int) $this->active)).",";
+		$sql.= " ".(! isset($this->status)?'NULL':((int) $this->status)).",";
 		$sql.= " '".$this->db->idate($now)."'";
 
 		$sql.= ")";
@@ -253,9 +253,9 @@ class Monitoring_probes extends CommonObject
 		$sql.= " useproxy=".(isset($this->useproxy)?"'".$this->db->escape($this->useproxy)."'":"0").",";
 		$sql.= " checkkey=".(isset($this->checkkey)?"'".$this->db->escape($this->checkkey)."'":"null").",";
 		$sql.= " maxval=".(isset($this->maxvalue)?"'".$this->db->escape($this->maxvalue)."'":"null").",";
-		$sql.= " frequency=".(isset($this->frequency)?$this->frequency:"null").",";
-		$sql.= " active=".(isset($this->active)?$this->active:"null").",";
-		$sql.= " status=".(isset($this->status)?$this->status:"null").",";
+		$sql.= " frequency=".(isset($this->frequency)?((int) $this->frequency):"null").",";
+		$sql.= " active=".(isset($this->active)?((int) $this->active):"null").",";
+		$sql.= " status=".(isset($this->status)?((int) $this->status):"null").",";
 		$sql.= " lastreset=".($this->lastreset?"'".$this->db->idate($this->lastreset)."'":"null");
 		$sql.= " WHERE rowid=".((int) $this->id);
 
@@ -334,7 +334,7 @@ class Monitoring_probes extends CommonObject
 
 		// Update request
 		$sql = "UPDATE ".MAIN_DB_PREFIX."monitoring_probes SET";
-		$sql.= " status=".$newstatus.",";
+		$sql.= " status=".((int) $newstatus).",";
 		$sql.= " lastreset='".$this->db->idate($end_time)."'";
 		if ($newstatus==0) {
 			$sql.= ", oldesterrortext=null,";

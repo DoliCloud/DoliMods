@@ -63,6 +63,9 @@ $id=GETPOST('id', 'int');
 /*
  * Actions
  */
+
+if (in_array($action, array('confirm_deleteprobe', 'modify', 'add')) && !$user->hasRight('monitoring', 'create')) accessforbidden();
+
 if ($action == 'confirm_deleteprobe' && ! GETPOST('cancel')) {
 	$probe=new Monitoring_probes($db);
 	$result=$probe->fetch($id);
@@ -92,7 +95,7 @@ if ($action == 'modify' && ! GETPOST('cancel')) {
 	$probe->useproxy=GETPOST('probe_useproxy');
 	$probe->checkkey=GETPOST('probe_checkkey');
 	$probe->maxvalue=GETPOST('probe_maxvalue');
-	$probe->frequency=GETPOST('probe_frequency');
+	$probe->frequency=GETPOST('probe_frequency')>0?GETPOST('probe_frequency'):10;
 	$probe->useproxy=GETPOST('probe_useproxy');
 	$probe->active=GETPOST('probe_active');
 
