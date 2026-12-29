@@ -44,8 +44,6 @@ require_once DOL_DOCUMENT_ROOT."/core/lib/admin.lib.php";
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formadmin.class.php';
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
 
-$error = 0;
-
 if (!$user->admin) accessforbidden();
 
 $langs->load("admin");
@@ -53,46 +51,6 @@ $langs->load("other");
 $langs->load("zipautofillfr@zipautofillfr");
 
 $def = array();
-$action=GETPOST("action");
-$actionsave=GETPOST("save");
-
-
-
-/*
- * Actions
- */
-
-if (preg_match('/^set/', $action)) {
-	// This is to force to add a new param after css urls to force new file loading
-	// This set must be done before calling llxHeader().
-	$_SESSION['dol_resetcache']=dol_print_date(dol_now(), 'dayhourlog');
-}
-
-if ($action == 'set') {
-	$name = GETPOST("name");
-	$value = GETPOST("value");
-	$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
-
-	if (! $res > 0) $error++;
-	if (! $error) {
-		$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
-	} else {
-		$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
-	}
-}
-
-if ($action == 'setcolor') {
-	$res = dolibarr_set_const($db, 'THEME_ELDY_RGB', GETPOST('THEME_ELDY_RGB'), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_FONT_SIZE1', GETPOST('THEME_ELDY_FONT_SIZE1'), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_USE_HOVER', GETPOST('THEME_ELDY_USE_HOVER'), 'chaine', 0, '', $conf->entity);
-
-	if (! $res > 0) $error++;
-	if (! $error) {
-		$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
-	} else {
-		$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
-	}
-}
 
 
 
