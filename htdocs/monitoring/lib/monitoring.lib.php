@@ -118,9 +118,10 @@ function init_probe($object)
 	// Protocol GET, POST, SOAP (http or https)
 	if (in_array($object['typeprot'], array('GET','POST','SOAP')) && preg_match('/^http/i', $object['url'])) {
 		$ch = curl_init();
-		//turning off the server and peer verification(TrustManager Concept).
-		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+		// Server and peer verification is off by default (to probe servers with a self-signed certificate). Set MONITORING_DISABLE_SSL_VERIFY to 0 to turn it on
+		$sslverify = !getDolGlobalInt('MONITORING_DISABLE_SSL_VERIFY', 1);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, $sslverify);
+		curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, $sslverify ? 2 : 0);
 
 		curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
 		curl_setopt($ch, CURLOPT_FAILONERROR, 1);

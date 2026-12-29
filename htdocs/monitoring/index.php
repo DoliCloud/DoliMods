@@ -21,6 +21,8 @@
  *      \brief      Page to setup module Monitoring
  */
 
+define('CSRFCHECK_WITH_TOKEN', 1);	// A token is required for all actions, even when called with a GET link
+
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -411,11 +413,11 @@ if (empty($id)) {
 			print '<a href="index.php?id='.$obj->rowid.'">'.img_picto($langs->trans("Show"), 'graph@monitoring', 'height="24"').'</a>';
 			print '</td>';
 			/*print '<td align="right">';
-			 print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=edit">';
+			 print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=edit&amp;token='.newToken().'">';
 			print img_edit();
 			print '</a>';
 			print '&nbsp;';
-			print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=ask_deleteline">';
+			print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=ask_deleteline&amp;token='.newToken().'">';
 			print img_delete();
 			print '</a>';
 			print '</td>';*/
@@ -482,17 +484,17 @@ if (empty($id)) {
 	$butt='';
 
 	if (! dol_is_file($fname)) {
-		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=create&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
+		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=create&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
 		else $butt.='<a class="butActionRefused" href="#">'.$langs->trans("CreateAGraph").'</a>';
 	}
 
-	if ($conf->global->MONITORING_COMMANDLINE_TOOL && dol_is_file($fname)) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=graph&id='.$probe->id.'">'.$langs->trans("BuildGraph").'</a>';
+	if ($conf->global->MONITORING_COMMANDLINE_TOOL && dol_is_file($fname)) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=graph&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("BuildGraph").'</a>';
 	else $butt.='<a class="butActionRefused" href="#">'.$langs->trans("BuildGraph").'</a>';
 
-	$butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=reinit&id='.$probe->id.'">'.$langs->trans("ReinitStatus").'</a>';
+	$butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=reinit&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("ReinitStatus").'</a>';
 
 	if (dol_is_file($fname)) {
-		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=create&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
+		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=create&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
 		else $butt.='<a class="butActionRefused" href="#">'.$langs->trans("CreateAGraph").'</a>';
 	}
 

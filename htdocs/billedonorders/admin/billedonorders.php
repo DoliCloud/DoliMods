@@ -22,7 +22,6 @@
  *      \brief      Page to setup module billedonorders
  */
 
-define('NOCSRFCHECK', 1);
 
 // Load Dolibarr environment
 $res=0;

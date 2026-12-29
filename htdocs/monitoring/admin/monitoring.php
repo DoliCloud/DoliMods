@@ -21,6 +21,8 @@
  *      \brief      Page to setup module Monitoring
  */
 
+define('CSRFCHECK_WITH_TOKEN', 1);	// A token is required for all actions, even when called with a GET link
+
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -256,10 +258,10 @@ print $langs->trans("ManualTestDesc").'<br><br>';
 // Buttons
 //print '<div class="tabsAction">';
 if ($conf->global->MONITORING_COMMANDLINE_TOOL) {
-	print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=create">'.$langs->trans("CreateATestGraph").'</a>';
+	print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=create&token='.newToken().'">'.$langs->trans("CreateATestGraph").'</a>';
 	if (dol_is_file($fname)) {
-		print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=update">'.$langs->trans("AddValueToTestGraph").'</a>';
-		print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=graph">'.$langs->trans("BuildTestGraph").'</a>';
+		print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=update&token='.newToken().'">'.$langs->trans("AddValueToTestGraph").'</a>';
+		print '<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=graph&token='.newToken().'">'.$langs->trans("BuildTestGraph").'</a>';
 	} else {
 		print '<a class="butActionRefused" href="#">'.$langs->trans("AddValueToTestGraph").'</a>';
 		print '<a class="butActionRefused" href="#">'.$langs->trans("BuildTestGraph").'</a>';

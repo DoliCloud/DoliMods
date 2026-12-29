@@ -22,7 +22,6 @@
  *      \brief      Setup page of module AWStats
  */
 
-define('NOCSRFCHECK', 1);
 
 // Load Dolibarr environment
 $res=0;
@@ -115,6 +114,7 @@ $h++;
 
 
 print '<form name="awstatsform" action="'.$_SERVER["PHP_SELF"].'" method="post">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
 
 dol_fiche_head($head, 'tabsetup', '', -1);
 

@@ -22,7 +22,6 @@
  *      \brief      Page to setup module billedonorders
  */
 
-define('NOCSRFCHECK', 1);
 
 // Load Dolibarr environment
 $res=0;
@@ -112,6 +111,7 @@ $h++;
 
 
 print '<form name="cabinetmed" action="'.$_SERVER["PHP_SELF"].'" method="POST">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="update">';
 
 dol_fiche_head($head, 'tabsetup', '', -1);

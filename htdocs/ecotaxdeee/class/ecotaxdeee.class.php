@@ -88,7 +88,7 @@ class Ecotaxdeee extends CommonObject
 		// check if records already exists
 
 		$check = "SELECT code,amount FROM ".MAIN_DB_PREFIX."ecotax";
-		$check .= " WHERE code ='".$this->code."' AND amount=".$this->amount;
+		$check .= " WHERE code ='".$this->db->escape($this->code)."' AND amount=".((float) $this->amount);
 		$rslt = $this->db->query($check);
 		$num = $this->db->num_rows($rslt);
 
@@ -183,7 +183,7 @@ class Ecotaxdeee extends CommonObject
 		 // check if records already exists
 
 		 $check = "SELECT code,amount FROM ".MAIN_DB_PREFIX."ecotaxdeee";
-		 $check .= " WHERE code ='".$this->code."' AND amount=".$this->amount;
+		 $check .= " WHERE code ='".$this->db->escape($this->code)."' AND amount=".((float) $this->amount);
 		 $rslt = $this->db->query($check);
 		 $num = $this->db->num_rows($rslt);
 		if ($num > 1) {
