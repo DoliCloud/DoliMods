@@ -53,7 +53,7 @@ class modSkinColorEditor extends DolibarrModules
 		$this->descriptionlong = 'Module to edit and personalized colors of skin eldy';
 		$this->editor_name = 'DoliCloud';
 		$this->editor_url = 'https://www.dolicloud.com?origin=dolimods';
-		$this->version = '3.4.2';
+		$this->version = '3.4.2_deprecated';
 		$this->const_name = 'MAIN_MODULE_'.dol_strtoupper($this->name);
 		$this->picto = 'skincoloreditor@skincoloreditor';
 
