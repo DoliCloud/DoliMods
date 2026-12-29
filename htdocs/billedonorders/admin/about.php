@@ -22,7 +22,6 @@
  *      \brief      Page about
  */
 
-define('NOCSRFCHECK', 1);
 
 // Load Dolibarr environment
 $res=0;

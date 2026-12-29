@@ -52,6 +52,7 @@ $langs->load("orders");
 $langs->load("submiteverywhere@submiteverywhere");
 
 //if (! $user->rights->mailing->lire || $user->societe_id > 0) accessforbidden();
+if (!$user->hasRight('submiteverywhere', 'read') || $user->socid > 0) accessforbidden();
 
 
 /*

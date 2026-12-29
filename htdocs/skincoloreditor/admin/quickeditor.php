@@ -16,231 +16,208 @@
  */
 
 /**
- *	    \file       htdocs/skincoloreditor/admin/quickeditor.php
- *      \ingroup    skincoloreditor
- *      \brief      Page to setup module SkincolorEditor
+ * \file       htdocs/skincoloreditor/admin/quickeditor.php
+ * \ingroup    skincoloreditor
+ * \brief      Page to setup module SkinColorEditor
  */
 
 // Load Dolibarr environment
-$res=0;
+$res = 0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
-if (! $res && ! empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res=@include str_replace("..", "", $_SERVER["CONTEXT_DOCUMENT_ROOT"])."/main.inc.php";
+if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
+	$res = @include str_replace("..", "", $_SERVER["CONTEXT_DOCUMENT_ROOT"])."/main.inc.php";
+}
 // Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
-$tmp=empty($_SERVER['SCRIPT_FILENAME'])?'':$_SERVER['SCRIPT_FILENAME'];$tmp2=realpath(__FILE__); $i=strlen($tmp)-1; $j=strlen($tmp2)-1;
-while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i]==$tmp2[$j]) { $i--; $j--; }
-if (! $res && $i > 0 && file_exists(substr($tmp, 0, ($i+1))."/main.inc.php")) $res=@include substr($tmp, 0, ($i+1))."/main.inc.php";
-if (! $res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i+1)))."/main.inc.php")) $res=@include dirname(substr($tmp, 0, ($i+1)))."/main.inc.php";
+$tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
+$tmp2 = realpath(__FILE__);
+$tmp = str_replace('\\', '/', $tmp);
+$tmp2 = str_replace('\\', '/', $tmp2);
+$i = strlen($tmp) - 1;  // @phan-suppress-current-line DolibarrForbiddenFunctionPlugin
+$j = strlen($tmp2) - 1; // @phan-suppress-current-line DolibarrForbiddenFunctionPlugin
+while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) {
+	$i--;
+	$j--;
+}
+if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
+	$res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
+}
+if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) {
+	$res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
+}
 // Try main.inc.php using relative path
-if (! $res && file_exists("../../main.inc.php")) $res=@include "../../main.inc.php";
-if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main.inc.php";
-if (! $res) die("Include of main fails");
-/**
- * @var Translate $langs
- * @var Conf $conf
- */
+if (!$res && file_exists("../../main.inc.php")) {
+	$res = @include "../../main.inc.php";
+}
+if (!$res && file_exists("../../../main.inc.php")) {
+	$res = @include "../../../main.inc.php";
+}
+if (!$res) {
+	die("Include of main fails");
+}
 
-require_once DOL_DOCUMENT_ROOT."/core/lib/admin.lib.php";
-require_once DOL_DOCUMENT_ROOT.'/core/class/html.formadmin.class.php';
-require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
+require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
 require_once DOL_DOCUMENT_ROOT.'/core/lib/functions2.lib.php';
+require_once DOL_DOCUMENT_ROOT.'/core/class/html.formother.class.php';
+require_once __DIR__.'/../lib/skincoloreditor.lib.php';
 
+/**
+ * @var Conf $conf
+ * @var DoliDB $db
+ * @var Translate $langs
+ * @var User $user
+ */
+'@phan-var-force Conf $conf';
+'@phan-var-force DoliDB $db';
+'@phan-var-force Translate $langs';
+'@phan-var-force User $user';
 
-if (!$user->admin) accessforbidden();
+$langs->loadLangs(array('admin', 'other', 'skincoloreditor@skincoloreditor'));
 
-$langs->load("admin");
-$langs->load("other");
-$langs->load("skincoloreditor@skincoloreditor");
+if (!isModEnabled('skincoloreditor') || !$user->admin) {
+	accessforbidden();
+}
 
-$def = array();
-$action=GETPOST('action', 'aZ09');
-$actionsave=GETPOST('save', 'alphanohtml');
-
-
+$action = GETPOST('action', 'aZ09');
+$error = 0;
+$errormessage = '';
+$colorfields = skincoloreditorGetColorFields();
 
 /*
  * Actions
  */
 
-if (preg_match('/^set/', $action)) {
-	// This is to force to add a new param after css urls to force new file loading
-	// This set must be done before calling llxHeader().
-	$_SESSION['dol_resetcache']=dol_print_date(dol_now(), 'dayhourlog');
-}
-
-if ($action == 'set') {
+if ($action === 'set') {
 	$name = GETPOST('name', 'aZ09');
 	$value = GETPOST('value', 'aZ09');
-	// Only the personalization activation flag can be modified with this action
-	if ($name == 'THEME_ELDY_ENABLE_PERSONALIZED' && in_array($value, array('0', '1'))) {
-		$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
+	if ($name !== 'THEME_ELDY_ENABLE_PERSONALIZED' || !in_array($value, array('0', '1'), true)) {
+		accessforbidden();
+	}
 
-		if (! $res > 0) $error++;
-		if (! $error) {
-			setEventMessage($langs->trans("SetupSaved"));
+	$db->begin();
+	$result = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
+	if ($result > 0) {
+		$result = skincoloreditorRefreshThemeCache();
+	}
+	if ($result > 0) {
+		$db->commit();
+		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	} else {
+		$db->rollback();
+		dol_syslog($db->lasterror(), LOG_ERR);
+		setEventMessages($langs->trans('Error'), null, 'errors');
+	}
+}
+
+if ($action === 'setcolor') {
+	/** @var array<string, string|int> $values */
+	$values = array();
+	if (GETPOSTISSET('THEME_ELDY_FONT_SIZE1')) {
+		$values['THEME_ELDY_FONT_SIZE1'] = GETPOSTINT('THEME_ELDY_FONT_SIZE1');
+	}
+
+	foreach ($colorfields as $name => $label) {
+		if (!GETPOSTISSET($name)) {
+			continue;
+		}
+
+		$normalized = skincoloreditorNormalizeColor(GETPOST($name, 'alphanohtml'));
+		if ($normalized === false) {
+			$error++;
+			$errormessage = $langs->trans('SkinColorEditorInvalidColor', $langs->trans($label));
+			break;
+		}
+		$values[$name] = $normalized;
+	}
+
+	if (empty($values)) {
+		$error++;
+	}
+
+	if (!$error) {
+		$db->begin();
+		foreach ($values as $name => $value) {
+			$result = dolibarr_set_const($db, $name, (string) $value, 'chaine', 0, '', $conf->entity);
+			if ($result < 0) {
+				$error++;
+				break;
+			}
+		}
+		if (!$error && skincoloreditorRefreshThemeCache() < 0) {
+			$error++;
+		}
+
+		if ($error) {
+			$db->rollback();
+			dol_syslog($db->lasterror(), LOG_ERR);
 		} else {
-			setEventMessage($langs->trans("Error"), 'errors');
+			$db->commit();
 		}
 	}
-}
 
-if ($action == 'setcolor') {
-	//$res = dolibarr_set_const($db, 'THEME_ELDY_RGB', GETPOST('THEME_ELDY_RGB'),'chaine',0,'',$conf->entity);
-	// Font size must be numeric and colors normalized into 'r,g,b' to avoid any CSS injection
-	$res = dolibarr_set_const($db, 'THEME_ELDY_FONT_SIZE1', GETPOST('THEME_ELDY_FONT_SIZE1', 'int'), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_USE_HOVER', join(',', colorStringToArray(GETPOST('THEME_ELDY_USE_HOVER', 'alphanohtml'), array())), 'chaine', 0, '', $conf->entity);
-
-	$res = dolibarr_set_const($db, 'THEME_ELDY_TOPMENU_BACK1', join(',', colorStringToArray(GETPOST('THEME_ELDY_TOPMENU_BACK1'), array())), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_VERMENU_BACK1', join(',', colorStringToArray(GETPOST('THEME_ELDY_VERMENU_BACK1'), array())), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_BACKBODY', join(',', colorStringToArray(GETPOST('THEME_ELDY_BACKBODY'), array())), 'chaine', 0, '', $conf->entity);
-
-	$res = dolibarr_set_const($db, 'THEME_ELDY_BACKTABCARD1', join(',', colorStringToArray(GETPOST('THEME_ELDY_BACKTABCARD1'), array())), 'chaine', 0, '', $conf->entity);
-
-	// Tables
-	$res = dolibarr_set_const($db, 'THEME_ELDY_BACKTITLE1', join(',', colorStringToArray(GETPOST('THEME_ELDY_BACKTITLE1'), array())), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_LINEIMPAIR1', join(',', colorStringToArray(GETPOST('THEME_ELDY_LINEIMPAIR1'), array())), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_LINEPAIR1', join(',', colorStringToArray(GETPOST('THEME_ELDY_LINEPAIR1'), array())), 'chaine', 0, '', $conf->entity);
-
-	if (! $res > 0) $error++;
-	if (! $error) {
-		setEventMessage($langs->trans("SetupSaved"));
+	if ($error) {
+		setEventMessages($errormessage ? $errormessage : $langs->trans('Error'), null, 'errors');
 	} else {
-		setEventMessage($langs->trans("Error"), 'errors');
+		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
 	}
 }
 
-
-
-/**
+/*
  * View
  */
 
-$formother=new FormOther($db);
+$formother = new FormOther($db);
+$title = $langs->trans('SkinColorEditorSetup');
+$head = skincoloreditorAdminPrepareHead();
 
-llxHeader('', 'SkinColorEditor', $linktohelp);
+llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-admin');
 
-$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.img_picto($langs->trans("BackToModuleList"), 'fa-arrow-left', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
-print_fiche_titre($langs->trans("SkinColorEditorSetup"), $linkback, 'setup');
-print '<br>';
+$linkback = '<a href="'.dol_escape_htmltag(DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">';
+$linkback .= img_picto($langs->trans('BackToModuleList'), 'fa-arrow-left', 'class="pictofixedwidth"');
+$linkback .= '<span class="hideonsmartphone">'.dolPrintLabel($langs->trans('BackToModuleList')).'</span></a>';
 
-print $langs->trans("SkinColorEditorDesc").'<br>';
-print '<br>';
+print load_fiche_titre(dolPrintLabel($title), $linkback, 'setup');
+print dol_get_fiche_head($head, 'fasteditor', dolPrintLabel($title), -1, 'skincoloreditor@skincoloreditor');
 
+print dolPrintLabel($langs->trans('SkinColorEditorDesc')).'<br><br>';
 
-print '<form name="formcolor" method="POST" action="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'">';
-print '<input type="hidden" name="token" value="'.newToken().'">';
-print '<input type="hidden" name="action" value="setcolor">';
+$enabled = getDolGlobalInt('THEME_ELDY_ENABLE_PERSONALIZED');
+$value = $enabled ? 0 : 1;
+$url = dol_buildpath('/skincoloreditor/admin/quickeditor.php', 1).'?action=set&name=THEME_ELDY_ENABLE_PERSONALIZED&value='.$value.'&token='.newToken();
+print dolPrintLabel($langs->trans('ActivateColorPersonalizing')).': &nbsp; ';
+print '<a href="'.dol_escape_htmltag($url).'">';
+print img_picto($langs->trans($enabled ? 'Enabled' : 'Disabled'), $enabled ? 'switch_on' : 'switch_off');
+print '</a><br><br>';
 
-
-$head=array();
-$h=0;
-
-$head[$h][0] = dol_buildpath("/skincoloreditor/admin/quickeditor.php", 1);
-$head[$h][1] = $langs->trans("ColorEditor");
-$head[$h][2] = 'fasteditor';
-$h++;
-
-$head[$h][0] = 'about.php';
-$head[$h][1] = $langs->trans("About");
-$head[$h][2] = 'tababout';
-$h++;
-
-dol_fiche_head($head, 'fasteditor', '', -1);
-
-
-print '<br>';
-
-print $langs->trans("ActivateColorPersonalizing").': &nbsp; ';
-$name='THEME_ELDY_ENABLE_PERSONALIZED';
-if (empty($conf->global->$name)) {
-	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=1&amp;token='.newToken().'">';
-	print img_picto($langs->trans("Disabled"), 'switch_off');
-	print '</a>';
-} else {
-	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=0&amp;token='.newToken().'">';
-	print img_picto($langs->trans("Enabled"), 'switch_on');
-	print '</a>';
+if ($conf->theme !== 'eldy') {
+	print '<div class="warning">'.img_warning().' '.dolPrintLabel($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div><br>';
+} elseif ($enabled && getDolUserInt('THEME_ELDY_ENABLE_PERSONALIZED')) {
+	$userurl = dol_buildpath('/skincoloreditor/usercolors.php', 1).'?id='.$user->id;
+	print '<div class="warning">'.img_warning().' '.dolPrintHTML($langs->trans('YourUseHasPersonalized', $userurl, $langs->transnoentitiesnoconv('ColorEditor'))).'</div><br>';
 }
 
+if ($enabled) {
+	print '<form name="formcolor" method="POST" action="'.dol_escape_htmltag(dol_buildpath('/skincoloreditor/admin/quickeditor.php', 1)).'">';
+	print '<input type="hidden" name="token" value="'.newToken().'">';
+	print '<input type="hidden" name="action" value="setcolor">';
+	print '<table class="noborder centpercent">';
+	print '<tr class="liste_titre"><td>'.dolPrintLabel($langs->trans('Parameter')).'</td><td>'.dolPrintLabel($langs->trans('Value')).'</td></tr>';
 
-print '<br>';
+	$fontvalue = getDolGlobalString('THEME_ELDY_FONT_SIZE1');
+	print '<tr class="oddeven"><td><label for="THEME_ELDY_FONT_SIZE1">'.dolPrintLabel($langs->trans('FontSize')).'</label></td>';
+	print '<td><input type="text" class="flat" id="THEME_ELDY_FONT_SIZE1" name="THEME_ELDY_FONT_SIZE1" size="4" value="'.dol_escape_htmltag($fontvalue).'"></td></tr>';
 
-if ($conf->theme != 'eldy') {
-	print '<br>';
-	print '<div class="warning">'.img_warning().' '.$langs->trans("WarningSkinMustBeEldy", $conf->theme).'</div>';
-	print '<br>';
-} elseif (! empty($user->conf->THEME_ELDY_ENABLE_PERSONALIZED)) {
-	print '<br>';
-	print '<div class="warning">'.img_warning().' '.$langs->trans("YourUseHasPersonalized", dol_buildpath('/skincoloreditor/usercolors.php', 1).'?id='.$user->id, $langs->transnoentitiesnoconv("ColorEditor")).'</div>';
-	print '<br>';
-}
-print '<br>';
-
-
-
-if (! empty($conf->global->THEME_ELDY_ENABLE_PERSONALIZED)) {
-	/*
-	$head[$h][0] = dol_buildpath("/skincoloreditor/admin/advancededitor.php",1);
-	$head[$h][1] = $langs->trans("SkinColorEditorAdvancedEditor");
-	$head[$h][2] = 'advancededitor';
-	$h++;
-	*/
-
-
-	//print $langs->trans("SelectMainColor").' ';
-	//$defcolor=dechex(235).dechex(235).dechex(235);
-	//if (isset($conf->global->THEME_ELDY_RGB)) $defcolor=$conf->global->THEME_ELDY_RGB;
-	// Color
-	//print $formother->selectColor($defcolor,'THEME_ELDY_RGB','formcolor',1).'<br><br>';
-
-	// Font size
-	print $langs->trans("FontSize").': <input type="text" class="flat" name="THEME_ELDY_FONT_SIZE1" size="4" value="' . dol_escape_htmltag(getDolGlobalString('THEME_ELDY_FONT_SIZE1')).'"><br>';
-	print '<br>';
-
-	if (versioncompare(versiondolibarrarray(), array(3,8,-3)) >= 0) {
-		print $langs->trans("SelectTabColor").' ';
-		print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_BACKTABCARD1, array()), ''), 'THEME_ELDY_BACKTABCARD1', 'formcolor', 1).'<br><br>';
+	foreach ($colorfields as $name => $label) {
+		$colorvalue = getDolGlobalString($name);
+		print '<tr class="oddeven"><td><label for="'.dol_escape_htmltag('colorpicker'.$name).'">'.dolPrintLabel($langs->trans($label)).'</label></td>';
+		print '<td>'.$formother->selectColor(skincoloreditorGetColorHex($colorvalue), $name, '', 1).'</td></tr>';
 	}
 
-	print $langs->trans("BackgroundColor").' ';
-	print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_BACKBODY, array()), ''), 'THEME_ELDY_BACKBODY', 'formcolor', 1).'<br><br>';
-
-	print $langs->trans("TopMenuBackgroundColor").' ';
-	print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_TOPMENU_BACK1, array()), ''), 'THEME_ELDY_TOPMENU_BACK1', 'formcolor', 1).'<br><br>';
-	//print $langs->trans("TopMenuFontColor").' ';
-	//print $formother->selectColor($conf->global->THEME_ELDY_TOPMENU_BACK1,'THEME_ELDY_TOPMENU_BACK1','formcolor',1).'<br><br>';
-
-	print $langs->trans("LeftMenuBackgroundColor").' ';
-	print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_VERMENU_BACK1, array()), ''), 'THEME_ELDY_VERMENU_BACK1', 'formcolor', 1).'<br><br>';
-	//print $langs->trans("LeftMenuFontColor").' ';
-	//print $formother->selectColor($conf->global->THEME_ELDY_TOPMENU_BACK1,'THEME_ELDY_TOPMENU_BACK1','formcolor',1).'<br><br>';
-
-	print $langs->trans("BackgroundTableTitleColor").' ';
-	print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_BACKTITLE1, array()), ''), 'THEME_ELDY_BACKTITLE1', 'formcolor', 1).'<br><br>';
-
-	print $langs->trans("BackgroundTableLineOddColor").' ';
-	print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_LINEIMPAIR1, array()), ''), 'THEME_ELDY_LINEIMPAIR1', 'formcolor', 1).'<br><br>';
-
-	print $langs->trans("BackgroundTableLineEvenColor").' ';
-	print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_LINEPAIR1, array()), ''), 'THEME_ELDY_LINEPAIR1', 'formcolor', 1).'<br><br>';
-
-	if (versioncompare(versiondolibarrarray(), array(3,9,-3)) >= 0) {
-		// Use hover
-		print $langs->trans("UseHoverOnLists").' ';
-		print $formother->selectColor(colorArrayToHex(colorStringToArray($conf->global->THEME_ELDY_USE_HOVER, array()), ''), 'THEME_ELDY_USE_HOVER', 'formcolor', 1).'<br><br>';
-	} else {
-		// Use hover
-		print $langs->trans("UseHoverOnLists").': <input type="checkbox" class="flat" name="THEME_ELDY_USE_HOVER" '.(empty($conf->global->THEME_ELDY_USE_HOVER)?'':' checked="checked"').'"><br>';
-	}
+	print '</table>';
+	print '<div class="center marginTop"> <input type="submit" class="button" name="save" value="'.dol_escape_htmltag($langs->trans('Save')).'"></div>';
+	print '</form>';
 }
 
-
-dol_fiche_end();
-
-
-print '<div align="center"><input type="submit" class="button" name="save" value="'.$langs->trans("Save").'"></div>';
-print '</form>';
-
+print dol_get_fiche_end();
 
 llxFooter();
-
-if (is_object($db)) $db->close();
+$db->close();

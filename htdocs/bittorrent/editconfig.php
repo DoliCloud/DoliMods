@@ -13,6 +13,7 @@ print_fiche_titre("View config file");
 ?>
 
 <form action="<?php echo $_SERVER["PHP_SELF"];?>" method="POST">
+<input type="hidden" name="token" value="<?php echo newToken(); ?>">
 <input type="hidden" name="saveconfig" value="1">
 This page allows you to view the BitTorrent "bittorrent/config.php" settings.
 This file stores all secondary settings for your tracker.<br>
@@ -23,13 +24,13 @@ You can change this values by editing this files manually.<br>
 //open up config file
 $fr = fopen("config.php", "r") or die(errorMessage() . "Error: couldn't read config.php!</p>");
 $temp = fgets($fr);
-$temp = fgets($fr);
-$temp = fgets($fr);
+while ($temp !== false && substr($temp, 0, 8) != '$GLOBALS')
+	$temp = fgets($fr);
 $temp = substr($temp, strpos($temp, "=")+2, -2);
 ?>
 <tr><td>Tell if scraping by clients is enabled. Generally it is safe to leave this on unless
 you have a large number of torrents or users which can lead to increased bandwidth usage.  Also, scraping
-can possibily be used maliciously by abusive clients.</td>
+can possibly be used maliciously by abusive clients.</td>
 <td><input type="checkbox" value="<?php if ($temp == "true") echo "on"; else echo "off"?>" name="scrape"<?php if ($temp == "true") echo " checked";?>></td></tr>
 <?php
 $temp = fgets($fr);
@@ -109,7 +110,7 @@ $temp = substr($temp, strpos($temp, "=")+3, -3);
 ?>
 <tr><td><span class="notice">*</span> Database Password: This is the password for the user who has access to the database table.
 If you are unsure, check with your system administrator.</td>
-<td><input type="text" name="dbpass" size="40" value="<?php echo $dbpass;?>"></td></tr>
+<td><input type="text" name="dbpass" size="40" value="<?php echo $dbpass ? '********' : '';?>"></td></tr>
 <?php
 $temp = fgets($fr);
 $temp = substr($temp, strpos($temp, "=")+3, -3);

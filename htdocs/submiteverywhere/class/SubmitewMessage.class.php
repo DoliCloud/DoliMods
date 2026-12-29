@@ -21,7 +21,7 @@
  *      \ingroup    mymodule othermodule1 othermodule2
  *      \brief      This file is an example for a CRUD class file (Create/Read/Update/Delete)
  *		\author		Put author name here
- *		\remarks	Initialy built by build_class_from_table on 2011-12-17 12:46
+ *		\remarks	Initially built by build_class_from_table on 2011-12-17 12:46
  */
 
 // Put here all includes required by your class file
@@ -33,7 +33,7 @@
 /**
  *      \class      SubmitewMessage
  *      \brief      Put here description of your class
- *		\remarks	Initialy built by build_class_from_table on 2011-12-17 12:46
+ *		\remarks	Initially built by build_class_from_table on 2011-12-17 12:46
  */
 class SubmitewMessage // extends CommonObject
 {
@@ -254,7 +254,7 @@ class SubmitewMessage // extends CommonObject
 
 
 		$sql.= " FROM ".MAIN_DB_PREFIX."submitew_message as t";
-		$sql.= " WHERE t.rowid = ".$id;
+		$sql.= " WHERE t.rowid = ".((int) $id);
 
 		dol_syslog(get_class($this)."::fetch sql=".$sql, LOG_DEBUG);
 		$resql=$this->db->query($sql);
@@ -357,16 +357,16 @@ class SubmitewMessage // extends CommonObject
 		$sql.= " date_valid=".(dol_strlen($this->date_valid)!=0 ? "'".$this->db->idate($this->date_valid)."'" : 'null').",";
 		$sql.= " date_appro=".(dol_strlen($this->date_appro)!=0 ? "'".$this->db->idate($this->date_appro)."'" : 'null').",";
 		$sql.= " date_envoi=".(dol_strlen($this->date_envoi)!=0 ? "'".$this->db->idate($this->date_envoi)."'" : 'null').",";
-		$sql.= " fk_user_creat=".(isset($this->fk_user_creat)?$this->fk_user_creat:"null").",";
-		$sql.= " fk_user_valid=".(isset($this->fk_user_valid)?$this->fk_user_valid:"null").",";
-		$sql.= " fk_user_appro=".(isset($this->fk_user_appro)?$this->fk_user_appro:"null").",";
+		$sql.= " fk_user_creat=".(isset($this->fk_user_creat)?((int) $this->fk_user_creat):"null").",";
+		$sql.= " fk_user_valid=".(isset($this->fk_user_valid)?((int) $this->fk_user_valid):"null").",";
+		$sql.= " fk_user_appro=".(isset($this->fk_user_appro)?((int) $this->fk_user_appro):"null").",";
 		$sql.= " joined_file1=".(isset($this->joined_file1)?"'".$this->db->escape($this->joined_file1)."'":"null").",";
 		$sql.= " joined_file2=".(isset($this->joined_file2)?"'".$this->db->escape($this->joined_file2)."'":"null").",";
 		$sql.= " joined_file3=".(isset($this->joined_file3)?"'".$this->db->escape($this->joined_file3)."'":"null").",";
 		$sql.= " joined_file4=".(isset($this->joined_file4)?"'".$this->db->escape($this->joined_file4)."'":"null")."";
 
 
-		$sql.= " WHERE rowid=".$this->id;
+		$sql.= " WHERE rowid=".((int) $this->id);
 
 		$this->db->begin();
 
@@ -415,7 +415,7 @@ class SubmitewMessage // extends CommonObject
 		$error=0;
 
 		$sql = "DELETE FROM ".MAIN_DB_PREFIX."submitew_message";
-		$sql.= " WHERE rowid=".$this->id;
+		$sql.= " WHERE rowid=".((int) $this->id);
 
 		$this->db->begin();
 

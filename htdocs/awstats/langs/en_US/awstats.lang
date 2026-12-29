@@ -11,6 +11,7 @@ ShowStats=Show detailed statistics
 FilterDomain=Filter on profile (configuration name)
 Module12000Name=AWStats
 Module12000Desc=Module to integrate AWStats log analyzer reports in Dolibarr
+Permission101121=Read AWStats statistics
 ErrorAWStatsDataDirMustEndWithASlash=Directory must end with / or \
 FilterDomain=Filter on configuration name
 AboutInfo=This module is developed and distributed by Laurent Destailleur for DoliCloud, <a href="https://www.dolicloud.com?origin=dolimods">www.dolicloud.com</a> (A Dolibarr Preferred Partner company).

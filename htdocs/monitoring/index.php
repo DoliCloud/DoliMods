@@ -21,6 +21,8 @@
  *      \brief      Page to setup module Monitoring
  */
 
+define('CSRFCHECK_WITH_TOKEN', 1);	// A token is required for all actions, even when called with a GET link
+
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -70,6 +72,8 @@ $fileimage[4]=$id.'/monitoring-1y.png';
 /*
  * Actions
  */
+
+if (in_array($action, array('create', 'reinit')) && !$user->hasRight('monitoring', 'create')) accessforbidden();
 
 if ($action == 'create') {
 	$probe=new Monitoring_probes($db);
@@ -375,9 +379,9 @@ if (empty($id)) {
 			$var=!$var;
 			print "<tr ".$bc[$var].">";
 			print "<td>".$obj->rowid."</td>";
-			print "<td>".$obj->title."</td>";
-			print "<td>".$obj->typeprot."</td>";
-			print '<td><a href="'.$obj->url.'" target="_blank">'.dol_trunc($obj->url, 32, 'middle')."</a></td>";
+			print "<td>".dol_escape_htmltag($obj->title)."</td>";
+			print "<td>".dol_escape_htmltag($obj->typeprot)."</td>";
+			print '<td>'.monitoring_print_url($obj->url, 32)."</td>";
 			print "<td>".yn($obj->useproxy)."</td>";
 			//print "<td>".$obj->checkkey."</td>";
 			print "<td>".$obj->frequency."</td>";
@@ -402,18 +406,19 @@ if (empty($id)) {
 			print "<td>";
 			//if ($obj->status == 0) print $langs->trans('ProbeNeverLaunched');
 			//else
-			if ($obj->status != 0) print $form->textwithtooltip(dol_trunc($obj->oldesterrortext, 20), $obj->oldesterrortext, 1);
+			// The text may contain the answer of the remote server. It is escaped twice because the tooltip decodes it once before using it as HTML
+			if ($obj->status != 0) print $form->textwithtooltip(dol_escape_htmltag(dol_trunc($obj->oldesterrortext, 20)), dol_escape_htmltag(dol_escape_htmltag($obj->oldesterrortext, 0, 1), 0, 1), 1);
 			print "</td>";
 			// Graphics
 			print '<td class="center">';
 			print '<a href="index.php?id='.$obj->rowid.'">'.img_picto($langs->trans("Show"), 'graph@monitoring', 'height="24"').'</a>';
 			print '</td>';
 			/*print '<td align="right">';
-			 print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=edit">';
+			 print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=edit&amp;token='.newToken().'">';
 			print img_edit();
 			print '</a>';
 			print '&nbsp;';
-			print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=ask_deleteline">';
+			print '<a href="'.$_SERVER["PHP_SELF"].'?id='.$obj->rowid.'&amp;action=ask_deleteline&amp;token='.newToken().'">';
 			print img_delete();
 			print '</a>';
 			print '</td>';*/
@@ -444,11 +449,11 @@ if (empty($id)) {
 	print '<tr><td width="20%">'.$langs->trans("Id").'</td><td>';
 	print $form->showrefnav($probe, 'id', '', 1, 'rowid', 'id', '');
 	print '</td></tr>'."\n";
-	print '<tr><td>'.$langs->trans("Title").'</td><td>'.$probe->title.'</td></tr>'."\n";
-	print '<tr><td>'.$langs->trans("Type").'</td><td>'.$probe->typeprot.'</td></tr>'."\n";
-	print '<tr><td>'.$langs->trans("Url").'</td><td><a href="'.$probe->url.'">'.$probe->url.'</a></td></tr>'."\n";
-	print '<tr><td>'.$langs->trans("Parameters").'</td><td>'.$probe->url_params.'</td></tr>'."\n";
-	print '<tr><td>'.$langs->trans("CheckKey").'</td><td>'.$probe->checkkey.'</td></tr>'."\n";
+	print '<tr><td>'.$langs->trans("Title").'</td><td>'.dol_escape_htmltag($probe->title).'</td></tr>'."\n";
+	print '<tr><td>'.$langs->trans("Type").'</td><td>'.dol_escape_htmltag($probe->typeprot).'</td></tr>'."\n";
+	print '<tr><td>'.$langs->trans("Url").'</td><td>'.monitoring_print_url($probe->url).'</td></tr>'."\n";
+	print '<tr><td>'.$langs->trans("Parameters").'</td><td>'.dol_nl2br(dol_escape_htmltag($probe->url_params, 0, 1)).'</td></tr>'."\n";
+	print '<tr><td>'.$langs->trans("CheckKey").'</td><td>'.dol_escape_htmltag($probe->checkkey).'</td></tr>'."\n";
 	print '<tr><td>'.$langs->trans("Frequency").'</td><td>'.$probe->frequency.'</td></tr>'."\n";
 	print '<tr><td>'.$langs->trans("MaxValue").'</td><td>'.$probe->maxvalue.'</td></tr>'."\n";
 	print '<tr><td>'.$langs->trans("Activable").'</td><td>'.yn($probe->active).'</td></tr>'."\n";
@@ -470,7 +475,7 @@ if (empty($id)) {
 	print '</td></tr>'."\n";
 	print '<tr><td>'.$langs->trans("FirstErrorText").'</td><td>';
 	if ($probe->status == 0) print $form->textwithpicto($langs->trans('ProbeNeverLaunchedLong'), $langs->trans("YouMustRestartProbeDaemon").':<br>'.$langs->trans("RunProbeDesc"));
-	else print $probe->oldesterrortext;
+	else print dol_nl2br(dol_escape_htmltag($probe->oldesterrortext, 0, 1));
 
 	print '</td></tr>'."\n";
 	print '</table>';
@@ -480,17 +485,17 @@ if (empty($id)) {
 	$butt='';
 
 	if (! dol_is_file($fname)) {
-		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=create&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
+		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=create&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
 		else $butt.='<a class="butActionRefused" href="#">'.$langs->trans("CreateAGraph").'</a>';
 	}
 
-	if ($conf->global->MONITORING_COMMANDLINE_TOOL && dol_is_file($fname)) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=graph&id='.$probe->id.'">'.$langs->trans("BuildGraph").'</a>';
+	if ($conf->global->MONITORING_COMMANDLINE_TOOL && dol_is_file($fname)) $butt.='<a class="butAction" href="'.$_SERVER["PHP_SELF"].'?action=graph&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("BuildGraph").'</a>';
 	else $butt.='<a class="butActionRefused" href="#">'.$langs->trans("BuildGraph").'</a>';
 
-	$butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=reinit&id='.$probe->id.'">'.$langs->trans("ReinitStatus").'</a>';
+	$butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=reinit&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("ReinitStatus").'</a>';
 
 	if (dol_is_file($fname)) {
-		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=create&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
+		if ($conf->global->MONITORING_COMMANDLINE_TOOL) $butt.='<a class="butActionDelete" href="'.$_SERVER["PHP_SELF"].'?action=create&token='.newToken().'&id='.$probe->id.'">'.$langs->trans("CreateAGraph").'</a>';
 		else $butt.='<a class="butActionRefused" href="#">'.$langs->trans("CreateAGraph").'</a>';
 	}
 

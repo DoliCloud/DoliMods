@@ -87,13 +87,14 @@ class Ecotaxdeee extends CommonObject
 
 		// check if records already exists
 
-		$check = "SELECT code,amount FROM ".MAIN_DB_PREFIX."ecotax";
-		$check .= " WHERE code ='".$this->code."' AND amount=".$this->amount;
+		$check = "SELECT code,amount FROM ".MAIN_DB_PREFIX."ecotaxdeee";
+		$check .= " WHERE code ='".$this->db->escape($this->code)."' AND amount=".((float) $this->amount);
 		$rslt = $this->db->query($check);
 		$num = $this->db->num_rows($rslt);
 
-		if ($num > 1) {
+		if ($num > 0) {
 			$this->error = $langs->trans('RecordAlreadyExists');
+			$this->db->rollback();
 			return -1;
 		} else {
 			$sql = "INSERT INTO ".MAIN_DB_PREFIX."ecotaxdeee (";
@@ -183,14 +184,15 @@ class Ecotaxdeee extends CommonObject
 		 // check if records already exists
 
 		 $check = "SELECT code,amount FROM ".MAIN_DB_PREFIX."ecotaxdeee";
-		 $check .= " WHERE code ='".$this->code."' AND amount=".$this->amount;
+		 $check .= " WHERE code ='".$this->db->escape($this->code)."' AND amount=".((float) $this->amount);
+		 $check .= " AND rowid <> ".((int) $id);
 		 $rslt = $this->db->query($check);
 		 $num = $this->db->num_rows($rslt);
-		if ($num > 1) {
+		if ($num > 0) {
 			$this->error = $langs->trans('RecordAlreadyExists');
 			return -1;
 		} else {
-			$sql = "UPDATE ".MAIN_DB_PREFIX."ecotax SET ";
+			$sql = "UPDATE ".MAIN_DB_PREFIX."ecotaxdeee SET ";
 			$sql .= "code = '".$code."', ";
 			$sql .= "amount = '".$amount."', ";
 			$sql .= "date_modification = '".$this->db->idate(dol_now())."' ";

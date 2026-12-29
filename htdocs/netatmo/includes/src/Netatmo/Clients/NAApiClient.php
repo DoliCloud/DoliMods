@@ -247,12 +247,7 @@ class NAApiClient
 
 
 		$errno = curl_errno($ch);
-		// CURLE_SSL_CACERT || CURLE_SSL_CACERT_BADFILE
-		if ($errno == 60 || $errno == 77) {
-			echo "WARNING ! SSL_VERIFICATION has been disabled since ssl error retrieved. Please check your certificate http://curl.haxx.se/docs/sslcerts.html\n";
-			curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-			$result = curl_exec($ch);
-		}
+		// Dolibarr: the retry without SSL verification was removed, the request contains secrets. The error is reported by the exception.
 
 		if ($result === false) {
 			$e = new NACurlErrorType(curl_errno($ch), curl_error($ch));
@@ -333,7 +328,7 @@ class NAApiClient
 			$state = rand();
 		}
 		$scope = $this->getVariable('scope');
-		$params = array("scope" => $scope, "state" => $state, "client_id" => $this->getVariable("client_id"), "client_secret" => $this->getVariable("client_secret"), "response_type" => "code", "redirect_uri" => $redirect_uri);
+		$params = array("scope" => $scope, "state" => $state, "client_id" => $this->getVariable("client_id"), "response_type" => "code", "redirect_uri" => $redirect_uri);
 		return $this->getUri($this->getVariable("authorize_uri"), $params);
 	}
 

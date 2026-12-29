@@ -130,6 +130,7 @@ if (preg_match('/\.vcs$/i', $original_file)) { $attachment = true; }
 if (preg_match('/\.ics$/i', $original_file)) { $attachment = true; }
 if (GETPOST("attachment")) { $attachment = true; }
 if (! empty($conf->global->MAIN_DISABLE_FORCE_SAVEAS)) $attachment=false;
+if (preg_match('/(html|xml|svg|javascript)/i', $type)) $attachment = true;	// Never show inline a content that can execute javascript
 //print "XX".$attachment;exit;
 
 // Remove the string ../ from $original_file
@@ -143,7 +144,7 @@ if ($id) {
 	//var_dump($filemanagerroots);
 	$rootpath=$filemanagerroots->rootpath;
 	//print preg_quote($rootpath,'/').'<br>';
-	if (! preg_match('/'.preg_quote($rootpath, '/').'/', $original_file)) {
+	if (! $filemanagerroots->isPathAllowed($original_file, (int) $id)) {
 		//print 'id='.$id.' rootpath='.$rootpath.' original_file='.$original_file;
 		accessforbidden('Value for id '.$id.' is not a root path matching root path of file to download');
 	}
@@ -157,7 +158,7 @@ if ($modulepart) {
 
 	// Wrapping for third parties
 	if ($modulepart == 'filemanager') {
-		if ($user->hasRight('filemanager', 'read') || preg_match('/^specimen/i', $original_file)) {
+		if ($user->hasRight('filemanager', $action == 'remove_file' ? 'create' : 'read')) {
 			$accessallowed=1;
 		}
 		$original_file=$original_file;

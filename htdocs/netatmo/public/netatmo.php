@@ -64,6 +64,15 @@ $langs->loadLangs(array("main", "other", "dict", "errors"));
 
 $action=GETPOST('action', 'alpha');
 
+// The caller must provide the security key defined into the setup of module (see the endpoint URL shown on setup page)
+$securitykey = getDolGlobalString('NETATMO_SECURITY_KEY');
+if (!isModEnabled('netatmo') || $securitykey === '' || !hash_equals($securitykey, (string) GETPOST('key', 'none'))) {
+	dol_syslog("Netatmo call refused: module disabled, or security key not defined or not valid", LOG_WARNING, 0, '_netatmo');
+	http_response_code(403);
+	print 'Access refused';
+	exit;
+}
+
 // Input are:
 // type ('invoice','order','contractline'),
 // id (object id),
@@ -110,8 +119,12 @@ $conf->dol_hide_leftmenu=1;
 
 dol_syslog("Netatmo call start", LOG_INFO, 0, '_netatmo');
 
-dol_syslog(var_export($_GET, true), LOG_INFO, 0, '_netatmo');
-dol_syslog(var_export($_POST, true), LOG_INFO, 0, '_netatmo');
+$tmpget = $_GET;
+unset($tmpget['key']);	// Do not log the security key
+dol_syslog(var_export($tmpget, true), LOG_INFO, 0, '_netatmo');
+$tmppost = $_POST;
+unset($tmppost['key']);
+dol_syslog(var_export($tmppost, true), LOG_INFO, 0, '_netatmo');
 
 $xml = file_get_contents('php://input');
 dol_syslog(var_export($xml, true), LOG_INFO, 0, '_netatmo');

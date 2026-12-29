@@ -41,6 +41,9 @@ include_once DOL_DOCUMENT_ROOT."/core/class/html.formfile.class.php";
 
 $user->getrights('awstats');
 
+// Security check
+if (!isModEnabled('awstats') || $user->socid > 0 || !$user->hasRight('awstats', 'read')) accessforbidden();
+
 $langs->load("awstats@awstats");
 $langs->load("others");
 
@@ -59,9 +62,10 @@ $AWSTATS_CGI_PATH=$conf->global->AWSTATS_CGI_PATH;
 if (! preg_match('/\?/', $AWSTATS_CGI_PATH)) { $AWSTATS_CGI_PATH.='?'; } else $AWSTATS_CGI_PATH.='&amp;';
 
 $history_dir 		= 	$conf->global->AWSTATS_DATA_DIR;		// Location of history files
-$filter_year		=	isset($_REQUEST["filter_year"])?$_REQUEST["filter_year"]:'';		// year or all
+$filter_year		=	GETPOST('filter_year', 'alpha');		// year or all
+if ($filter_year != 'all') $filter_year=(int) $filter_year;
 if (empty($filter_year)) $filter_year=date("Y");	// Show only current year statistics
-$filter_domains		=	isset($_REQUEST["filter_domains"])?$_REQUEST["filter_domains"]:'';
+$filter_domains		=	GETPOST('filter_domains', 'alphanohtml');
 $limittoconf=array();
 if (! empty($conf->global->AWSTATS_LIMIT_CONF)) $limittoconf=explode(',', $conf->global->AWSTATS_LIMIT_CONF);
 
@@ -100,8 +104,8 @@ if ($gzip_compression == true && function_exists("gzopen")) {
 $stime = dol_now();
 
 // Build Domain List from Query (if enabled)
-if ($accept_query == true && strlen($_GET['domains']) > 0) {
-	$get_domain_list = explode(",", $_GET['domains']);
+if ($accept_query == true && GETPOST('domains', 'alphanohtml')) {
+	$get_domain_list = explode(",", GETPOST('domains', 'alphanohtml'));
 	$domain_list = array_merge($domain_list, $get_domain_list);
 }
 // Clear 'reserved' variables
@@ -282,13 +286,13 @@ while (($file = readdir($dir)) !== false) {
 	}
 
 		//print($file."-".$filter_year."-".$filer_domains."-".$domname."<br>\n");
-	if ($filter_year == 'all' && ! empty($filter_domains) && preg_match('/'.$filter_domains.'/', $domname)) {
+	if ($filter_year == 'all' && ! empty($filter_domains) && preg_match('/'.preg_quote($filter_domains, '/').'/', $domname)) {
 		$files[] = $file;
 	} elseif ($filter_year == 'all' && empty($filter_domains)) {
 		$files[] = $file;
 	} elseif ($filter_year != 'all' && empty($filter_domains) && substr_count($file, $filter_year) == 1) {
 		$files[] = $file;
-	} elseif ($filter_year != 'all' && ! empty($filter_domains) && substr_count($file, $filter_year) == 1 && preg_match('/'.$filter_domains.'/', $domname)) {
+	} elseif ($filter_year != 'all' && ! empty($filter_domains) && substr_count($file, $filter_year) == 1 && preg_match('/'.preg_quote($filter_domains, '/').'/', $domname)) {
 		$files[] = $file;
 	} elseif ($filter_year != 'all' && substr_count($file, $filter_year) == 1 && empty($filter_domains)) {
 		$files[] = $file;
@@ -346,7 +350,7 @@ if (count($files) == 0) {
 <tr>
 <td>';
 			//$output_table .= '&nbsp;';
-			$output_table .= '<b>'.(empty($key)?'No name':$key).'</b> ';
+			$output_table .= '<b>'.(empty($key)?'No name':dol_escape_htmltag($key)).'</b> ';
 			$output_table .= '</td>
 <td width="80" class="visitors-bold" nowrap="nowrap" style="text-align: right">'.$langs->trans("Visitors").'</td>
 <td width="80" class="visits-bold" style="text-align: right">'.$langs->trans("Visits").'</td>
@@ -354,7 +358,7 @@ if (count($files) == 0) {
 <td width="80" class="hits-bold" style="text-align: right">'.$langs->trans("Hits").'</td>
 <td width="80" class="bandwidth-bold" style="text-align: right">'.$langs->trans("Bandwidth").'</td>
 <td width="'.$maxwidth.'" align="center">';
-			$output_table .= '<a href="'.$AWSTATS_CGI_PATH.($key?'config='.$key:'').'" alt="AWStats" title="AWStats" target="_blank">';
+			$output_table .= '<a href="'.$AWSTATS_CGI_PATH.($key?'config='.urlencode($key):'').'" alt="AWStats" title="AWStats" target="_blank">';
 			$output_table .= '<img src="'.dol_buildpath('/awstats/images/awstats_screen.png', 1).'" border="0">';
 			$output_table .= '</td>';
 			$output_table .= '</tr>';
@@ -548,7 +552,7 @@ print $form->selectarray('filter_year', $yearsarray, ($filter_year?$filter_year:
 print '</td>';
 print '<td rowspan="2" align="center"><input class="button" type="submit" value="'.$langs->trans("Update").'"></td>';
 print '</tr>';
-print '<tr><td>'.$langs->trans("FilterDomain").':</td><td><input class="flat" type="text" name="filter_domains" value="'.$filter_domains.'"></td>';
+print '<tr><td>'.$langs->trans("FilterDomain").':</td><td><input class="flat" type="text" name="filter_domains" value="'.dol_escape_htmltag($filter_domains).'"></td>';
 print '</table>';
 print '</form>';
 print '<br>';

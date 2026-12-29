@@ -103,22 +103,23 @@ $usr_opt="";
 
 
 // Set user options
-if (GETPOST('sid')) $sid=GETPOST('sid');
+// All these values are used to build a system command, so only strict types are allowed
+if (GETPOST('sid', 'aZ09')) $sid=GETPOST('sid', 'aZ09');
 
 if (GETPOST('preview_images')) $preview_images=GETPOST('preview_images');
 
-if (GETPOST('geometry_l')) $geometry_l=GETPOST('geometry_l');
-if (GETPOST('geometry_t')) $geometry_t=GETPOST('geometry_t');
-if (GETPOST('geometry_x')) $geometry_x=GETPOST('geometry_x');
-if (GETPOST('geometry_y')) $geometry_y=GETPOST('geometry_y');
+if (GETPOST('geometry_l')) $geometry_l=(float) GETPOST('geometry_l');
+if (GETPOST('geometry_t')) $geometry_t=(float) GETPOST('geometry_t');
+if (GETPOST('geometry_x')) $geometry_x=(float) GETPOST('geometry_x');
+if (GETPOST('geometry_y')) $geometry_y=(float) GETPOST('geometry_y');
 
-if (GETPOST('format')) $format=GETPOST('format');
-if (GETPOST('mode')) $mode=GETPOST('mode');
-if (GETPOST('resolution')) $resolution=GETPOST('resolution');
+if (in_array(GETPOST('format'), array('jpg', 'pnm', 'tif'))) $format=GETPOST('format');
+if (GETPOST('mode', 'aZ09')) $mode=GETPOST('mode', 'aZ09');
+if (GETPOST('resolution')) $resolution=(int) GETPOST('resolution');
 
 if (GETPOST('negative')) $negative="yes";
 if (GETPOST('quality_cal')) $quality_cal="yes";
-if (GETPOST('brightness')) $brightness=GETPOST('brightness');
+if (GETPOST('brightness')) $brightness=(int) GETPOST('brightness');
 
 if (GETPOST('usr_opt')) $usr_opt=GETPOST('usr_opt');
 

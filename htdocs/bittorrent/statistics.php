@@ -16,7 +16,8 @@ print_fiche_titre('Tracker user statistics');
 ?>
 
 <form action="<?php echo $_SERVER["PHP_SELF"];?>" method="POST">
-Filename Search: <input type="text" name="filename_search" size="40"<?php if (isset($_POST["filename_search"]))echo " value=\"" . $_POST["filename_search"] . "\"";?>> &nbsp;
+<input type="hidden" name="token" value="<?php echo newToken(); ?>">
+Filename Search: <input type="text" name="filename_search" size="40"<?php if (isset($_POST["filename_search"]))echo " value=\"" . dol_escape_htmltag($_POST["filename_search"]) . "\"";?>> &nbsp;
 <input type="submit" class="button" value="<?php echo $langs->trans("Filter"); ?>">
 </form>
 <br>
@@ -26,15 +27,14 @@ require_once "config.php";
 require_once "funcsv2.php";
 
 //connect to database and grab each torrent in database
-if ($GLOBALS["persist"])
-	$db = mysql_pconnect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-else $db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - " . mysql_error() . "</p>");
+// The database connection used is $db, already opened by Dolibarr
+
+if (isset($_GET["page_number"])) $_GET["page_number"] = max(1, (int) $_GET["page_number"]);
 
 //Display search information
 if (isset($_POST["filename_search"]) && $_POST["filename_search"] != "") {
 	echo "<h2 align=\"center\">Search Results:</h2>";
-	$query = "SELECT * FROM ".$prefix."summary LEFT JOIN ".$prefix."namemap ON ".$prefix."summary.info_hash = ".$prefix."namemap.info_hash WHERE ".$prefix."namemap.filename REGEXP \"$_POST[filename_search]\" ORDER BY ".$prefix."namemap.filename";
+	$query = "SELECT * FROM ".$prefix."summary LEFT JOIN ".$prefix."namemap ON ".$prefix."summary.info_hash = ".$prefix."namemap.info_hash WHERE ".$prefix."namemap.filename REGEXP \"".$db->escape($_POST["filename_search"])."\" ORDER BY ".$prefix."namemap.filename";
 } else //display everything
 {
 	$scriptname = $_SERVER["PHP_SELF"] . "?";
@@ -51,8 +51,9 @@ if (isset($_POST["filename_search"]) && $_POST["filename_search"] != "") {
 	else $where = " ";
 
 	$query = "SELECT COUNT(*) FROM ".$prefix."summary $where";
-	$results = mysql_query($query);
-	$res = mysql_result($results, 0, 0);
+	$results = $db->query($query);
+	$row = $db->fetch_row($results);
+	$res = $row ? $row[0] : 0;
 
 	echo "<p align='center'>Page: \n";
 	$count = 0;
@@ -76,14 +77,14 @@ if (isset($_POST["filename_search"]) && $_POST["filename_search"] != "") {
 	}
 }
 
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
 
-while ($data = mysql_fetch_row($results)) {
+while ($data = $db->fetch_row($results)) {
 	$xhash = "x" . $data[0];
 	$query2 = "SELECT * FROM ".$prefix."$xhash";
-	$results2 = mysql_query($query2) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
+	$results2 = $db->query($query2) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
 
-	if (mysql_num_rows($results2) == 0 && isset($_GET["activeonly"]))
+	if ($db->num_rows($results2) == 0 && isset($_GET["activeonly"]))
 		break;
 	else {
 		echo "<hr><table>\n";
@@ -99,7 +100,7 @@ while ($data = mysql_fetch_row($results)) {
 
 	echo "<table>\n";
 	echo "<tr><th class=\"subheader\">IP Address</th><th class=\"subheader\">Data Left to Download</th><th class=\"subheader\" width=200>Percent Finished</th><th class=\"subheader\">Port</th><th class=\"subheader\">Last Update</th><th class=\"subheader\">NAT User</th></tr>\n";
-	while ($data2 = mysql_fetch_row($results2)) {
+	while ($data2 = $db->fetch_row($results2)) {
 		//grab information on each user
 		echo "<tr><td>" . $data2[2] . "</td>\n";
 		echo "<td align=\"right\">" . bytesToString($data2[1]) . "</td>\n";

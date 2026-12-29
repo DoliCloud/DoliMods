@@ -1,5 +1,6 @@
 <?php
-header('Access-Control-Allow-Origin: *');
+require_once dirname(__FILE__).'/dolibarr_access.inc.php';	// Access is allowed to logged users of Dolibarr only
+
 /**
  * generate the xml
  *
@@ -9,9 +10,9 @@ header('Access-Control-Allow-Origin: *');
  * @package   PSI_XML
  * @author    Michael Cramer <BigMichi1@users.sourceforge.net>
  * @copyright 2009 phpSysInfo
- * @license   http://opensource.org/licenses/gpl-2.0.php GNU General Public License
+ * @license   http://opensource.org/licenses/gpl-2.0.php GNU General Public License version 2, or (at your option) any later version
  * @version   SVN: $Id: xml.php 614 2012-07-28 09:02:59Z jacky672 $
- * @link      http://phpsysinfo.sourceforge.net
+ * @link      http://phpsysinfo.github.io/phpsysinfo
  */
 
  /**
@@ -19,43 +20,30 @@ header('Access-Control-Allow-Origin: *');
  *
  * @var string
  */
-define('APP_ROOT', dirname(__FILE__));
+define('PSI_APP_ROOT', dirname(__FILE__));
 
-/**
- * internal xml or external
- * external is needed when running in static mode
- *
- * @var boolean
- */
-define('PSI_INTERNAL_XML', true);
+require_once PSI_APP_ROOT.'/includes/autoloader.inc.php';
 
-require_once APP_ROOT.'/includes/autoloader.inc.php';
-
-// check what xml part should be generated
-if (isset($_GET['plugin'])) {
-	$plugin = basename(htmlspecialchars($_GET['plugin']));
-	if ($plugin == "complete") {
-		$output = new WebpageXML(true, null);
-	} elseif ($plugin != "") {
-		$output = new WebpageXML(false, $plugin);
-	} else {
-		unset($output);
-	}
+if ((isset($_GET['json']) || isset($_GET['jsonp'])) && !extension_loaded("json")) {
+	echo '<Error Message="The json extension to php required!" Function="ERROR"/>';
 } else {
-	$output = new WebpageXML(false, null);
-}
-// if $output is correct generate output in proper type
-if (isset($output) && is_object($output)) {
+	// check what xml part should be generated
+	if (isset($_GET['plugin'])) {
+		$output = new WebpageXML($_GET['plugin']);
+	} else {
+		$output = new WebpageXML();
+	}
+	// generate output in proper type
 	if (isset($_GET['json']) || isset($_GET['jsonp'])) {
-		if (version_compare("5.2", PHP_VERSION, ">")) {
-			echo '<Error Message="PHP 5.2 or greater is required!" Function="ERROR"/>';
+		header('Cache-Control: no-cache, must-revalidate');
+		$json = $output->getJsonString();
+		if (isset($_GET['jsonp'])) {
+			header('Content-Type: application/javascript');
+			echo !preg_match('/[^\w\?]/', $_GET['callback'])?$_GET['callback']:'';
+			echo '('.$json.')';
 		} else {
-			if (defined('PSI_JSON_ISSUE') && (PSI_JSON_ISSUE)) {
-				$json = json_encode(simplexml_load_string(str_replace(">", ">\n", $output->getXMLString()))); // solving json_encode issue
-			} else {
-				$json = json_encode(simplexml_load_string($output->getXMLString()));
-			}
-			echo isset($_GET['jsonp']) ? (!preg_match('/[^A-Za-z0-9_\?]/', $_GET['callback'])?$_GET['callback']:'') . '('.$json.')' : $json;
+			header('Content-Type: application/json');
+			echo $json;
 		}
 	} else {
 		$output->run();

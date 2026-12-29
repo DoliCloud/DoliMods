@@ -43,6 +43,11 @@ if (! $res) die("Include of main fails");
 
 $langs->load("phpsysinfo@phpsysinfo");
 
+// Security check
+if (!isModEnabled('phpsysinfo') || $user->socid > 0) {
+	accessforbidden();
+}
+
 $mainmenu=GETPOST("mainmenu", "aZ09");
 $leftmenu=GETPOST("leftmenu", "aZ09");
 $idmenu=GETPOST("idmenu", "int");

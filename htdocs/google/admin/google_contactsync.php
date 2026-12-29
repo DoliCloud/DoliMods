@@ -453,10 +453,10 @@ if ($action == 'pushallcontacts') {
 			$toidsql = '';
 
 			if (GETPOST('fromidcontacts') && GETPOST('toidcontacts')) {
-				$fromid = min(GETPOST('fromidcontacts'), GETPOST('toidcontacts'));
-				$toid = max(GETPOST('fromidcontacts'), GETPOST('toidcontacts'));
-				$fromidsql = ' AND rowid >= '.$fromid;
-				$toidsql = ' AND rowid <= '.$toid;
+				$fromid = min((int) GETPOST('fromidcontacts', 'int'), (int) GETPOST('toidcontacts', 'int'));
+				$toid = max((int) GETPOST('fromidcontacts', 'int'), (int) GETPOST('toidcontacts', 'int'));
+				$fromidsql = ' AND rowid >= '.((int) $fromid);
+				$toidsql = ' AND rowid <= '.((int) $toid);
 			}
 
 			//	$res = GContact::deleteDolibarrContacts();
@@ -552,10 +552,10 @@ if ($action == 'pushallmembers') {
 			$toidsql = '';
 
 			if (GETPOST('fromidmembers') && GETPOST('toidmembers')) {
-				$fromid = min(GETPOST('fromidmembers'), GETPOST('toidmembers'));
-				$toid = max(GETPOST('fromidmembers'), GETPOST('toidmembers'));
-				$fromidsql = ' AND rowid >= '.$fromid;
-				$toidsql = ' AND rowid <= '.$toid;
+				$fromid = min((int) GETPOST('fromidmembers', 'int'), (int) GETPOST('toidmembers', 'int'));
+				$toid = max((int) GETPOST('fromidmembers', 'int'), (int) GETPOST('toidmembers', 'int'));
+				$fromidsql = ' AND rowid >= '.((int) $fromid);
+				$toidsql = ' AND rowid <= '.((int) $toid);
 			}
 
 			$sql = 'SELECT rowid FROM '.MAIN_DB_PREFIX.'adherent';

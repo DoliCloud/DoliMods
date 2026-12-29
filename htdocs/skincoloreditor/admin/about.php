@@ -17,93 +17,112 @@
  */
 
 /**
- *	    \file       htdocs/skincoloreditor/admin/about.php
- *      \ingroup    skincoloreditor
- *      \brief      Page about
+ * \file       htdocs/skincoloreditor/admin/about.php
+ * \ingroup    skincoloreditor
+ * \brief      About page of module SkinColorEditor.
  */
 
 // Load Dolibarr environment
-$res=0;
+$res = 0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
-if (! $res && ! empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res=@include str_replace("..", "", $_SERVER["CONTEXT_DOCUMENT_ROOT"])."/main.inc.php";
+if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
+	$res = @include str_replace("..", "", $_SERVER["CONTEXT_DOCUMENT_ROOT"])."/main.inc.php";
+}
 // Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
-$tmp=empty($_SERVER['SCRIPT_FILENAME'])?'':$_SERVER['SCRIPT_FILENAME'];$tmp2=realpath(__FILE__); $i=strlen($tmp)-1; $j=strlen($tmp2)-1;
-while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i]==$tmp2[$j]) { $i--; $j--; }
-if (! $res && $i > 0 && file_exists(substr($tmp, 0, ($i+1))."/main.inc.php")) $res=@include substr($tmp, 0, ($i+1))."/main.inc.php";
-if (! $res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i+1)))."/main.inc.php")) $res=@include dirname(substr($tmp, 0, ($i+1)))."/main.inc.php";
+$tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
+$tmp2 = realpath(__FILE__);
+$tmp = str_replace('\\', '/', $tmp);
+$tmp2 = str_replace('\\', '/', $tmp2);
+$i = strlen($tmp) - 1;  // @phan-suppress-current-line DolibarrForbiddenFunctionPlugin
+$j = strlen($tmp2) - 1; // @phan-suppress-current-line DolibarrForbiddenFunctionPlugin
+while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) {
+	$i--;
+	$j--;
+}
+if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
+	$res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
+}
+if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) {
+	$res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
+}
 // Try main.inc.php using relative path
-if (! $res && file_exists("../../main.inc.php")) $res=@include "../../main.inc.php";
-if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main.inc.php";
-if (! $res) die("Include of main fails");
+if (!$res && file_exists("../../main.inc.php")) {
+	$res = @include "../../main.inc.php";
+}
+if (!$res && file_exists("../../../main.inc.php")) {
+	$res = @include "../../../main.inc.php";
+}
+if (!$res) {
+	die("Include of main fails");
+}
+
+require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+require_once __DIR__.'/../lib/skincoloreditor.lib.php';
+
 /**
+ * @var DoliDB $db
  * @var Translate $langs
+ * @var User $user
+ */
+'@phan-var-force DoliDB $db';
+'@phan-var-force Translate $langs';
+'@phan-var-force User $user';
+
+$langs->loadLangs(array('admin', 'other', 'skincoloreditor@skincoloreditor'));
+
+if (!isModEnabled('skincoloreditor') || !$user->admin) {
+	accessforbidden();
+}
+
+/*
+ * Actions
  */
 
-require_once DOL_DOCUMENT_ROOT."/core/lib/admin.lib.php";
+// None
 
-
-if (!$user->admin) accessforbidden();
-
-
-$langs->load("admin");
-$langs->load("other");
-$langs->load("skincoloreditor@skincoloreditor");
-
-
-/**
+/*
  * View
  */
 
-$help_url='';
-llxHeader('', '', $help_url);
+$title = $langs->trans('SkinColorEditorSetup');
+$head = skincoloreditorAdminPrepareHead();
 
-$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.img_picto($langs->trans("BackToModuleList"), 'fa-arrow-left', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
-print_fiche_titre($langs->trans("SkinColorEditorSetup"), $linkback, 'setup');
-print '<br>';
+llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-admin_about');
 
-print $langs->trans("SkinColorEditorDesc").'<br>';
-print '<br>';
+$linkback = '<a href="'.dol_escape_htmltag(DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">';
+$linkback .= img_picto($langs->trans('BackToModuleList'), 'fa-arrow-left', 'class="pictofixedwidth"');
+$linkback .= '<span class="hideonsmartphone">'.dolPrintLabel($langs->trans('BackToModuleList')).'</span></a>';
 
-$h=0;
-$head[$h][0] = 'quickeditor.php';
-$head[$h][1] = $langs->trans("Setup");
-$head[$h][2] = 'tabsetup';
-$h++;
-
-$head[$h][0] = dol_escape_htmltag($_SERVER["PHP_SELF"]);
-$head[$h][1] = $langs->trans("About");
-$head[$h][2] = 'tababout';
-$h++;
-
-dol_fiche_head($head, 'tababout', '', -1);
+print load_fiche_titre(dolPrintLabel($title), $linkback, 'setup');
+print dol_get_fiche_head($head, 'about', dolPrintLabel($title), -1, 'skincoloreditor@skincoloreditor');
 
 dol_include_once('/skincoloreditor/core/modules/modSkinColorEditor.class.php');
 $tmpmodule = new modSkinColorEditor($db);
-if (method_exists($tmpmodule, 'getDescLong')) print $tmpmodule->getDescLong();
+print dolPrintHTML($tmpmodule->getDescLong());
 
 print '<br><hr><br>';
+print dolPrintHTML($langs->trans('AboutInfo')).'<br><br>';
 
-print $langs->trans("AboutInfo").'<br>';
+print dolPrintLabel($langs->trans('MoreModules')).'<br>';
+$url = 'https://www.dolistore.com/search.php?search_query=dolicloud';
+$alt = dol_string_nohtmltag($langs->transnoentities('MoreModulesLink'));
+print '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer external">';
+print '<img width="180" alt="'.dol_escape_htmltag($alt).'" src="'.dol_escape_htmltag(DOL_URL_ROOT.'/theme/dolistore_logo.png').'"></a><br><br>';
 
-print $langs->trans("MoreModules").'<br>';
-$url='https://www.dolistore.com/search.php?search_query=dolicloud';
-print '<a href="'.$url.'" target="_blank"><img border="0" width="180" alt="'.dol_escape_htmltag(dol_string_nohtmltag($langs->transnoentities("MoreModulesLink"))).'" src="'.DOL_URL_ROOT.'/theme/dolistore_logo.png"></a><br><br><br>';
+print dolPrintLabel($langs->trans('MoreCloudHosting')).'<br>';
+$url = 'https://www.dolicloud.com?origin=dolimods';
+$alt = dol_string_nohtmltag($langs->transnoentities('MoreCloudHostingLink'));
+$imageurl = dol_buildpath('/skincoloreditor/img/dolicloud_logo.png', 1);
+print '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer external">';
+print '<img width="180" alt="'.dol_escape_htmltag($alt).'" src="'.dol_escape_htmltag($imageurl).'"></a><br><br>';
 
-print '<br>';
-print $langs->trans("MoreCloudHosting").'<br>';
-$url='https://www.dolicloud.com?origin=dolimods';
-print '<a href="'.$url.'" target="_blank"><img border="0" width="180" alt="'.dol_escape_htmltag(dol_string_nohtmltag($langs->transnoentities("MoreCloudHostingLink"))).'" src="../img/dolicloud_logo.png"></a><br><br><br>';
+print dolPrintLabel($langs->trans('CompatibleWithDoliDroid')).'<br>';
+$url = 'https://play.google.com/store/apps/details?id=com.nltechno.dolidroidpro';
+$imageurl = dol_buildpath('/skincoloreditor/img/dolidroid_512x512_en.png', 1);
+print '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer external">';
+print '<img width="180" alt="DoliDroid" src="'.dol_escape_htmltag($imageurl).'"></a><br>';
 
-print '<br>';
-print $langs->trans("CompatibleWithDoliDroid").'<br>';
-$url='https://play.google.com/store/apps/details?id=com.nltechno.dolidroidpro';
-print '<a href="'.$url.'" target="_blank"><img border="0" width="180" src="../img/dolidroid_512x512_en.png"></a><br><br>';
-
-print '<br>';
-
-dol_fiche_end();
-
+print dol_get_fiche_end();
 
 llxFooter();
-
 $db->close();

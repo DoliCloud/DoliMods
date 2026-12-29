@@ -22,7 +22,6 @@
  *      \brief      Setup page of module AWStats
  */
 
-define('NOCSRFCHECK', 1);
 
 // Load Dolibarr environment
 $res=0;
@@ -115,6 +114,7 @@ $h++;
 
 
 print '<form name="awstatsform" action="'.$_SERVER["PHP_SELF"].'" method="post">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
 
 dol_fiche_head($head, 'tabsetup', '', -1);
 
@@ -131,7 +131,7 @@ print "</tr>";
 $var=!$var;
 print "<tr ".$bc[$var].">";
 print '<td class="fieldrequired">'.$langs->trans("AWSTATS_DATA_DIR")."</td>";
-print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_DATA_DIR\" value=\"". ($_POST["AWSTATS_DATA_DIR"]?$_POST["AWSTATS_DATA_DIR"]:$conf->global->AWSTATS_DATA_DIR) . "\" size=\"50\"></td>";
+print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_DATA_DIR\" value=\"". dol_escape_htmltag(GETPOSTISSET("AWSTATS_DATA_DIR") ? GETPOST("AWSTATS_DATA_DIR") : getDolGlobalString("AWSTATS_DATA_DIR")) . "\" size=\"50\"></td>";
 print "<td>/usr/local/awstats/data/<br>/var/lib/awstats/";
 print "</td>";
 print "</tr>";
@@ -139,7 +139,7 @@ print "</tr>";
 $var=!$var;
 print "<tr ".$bc[$var].">";
 print '<td class="fieldrequired">'.$langs->trans("AWSTATS_CGI_PATH")."</td>";
-print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_CGI_PATH\" value=\"". ($_POST["AWSTATS_CGI_PATH"]?$_POST["AWSTATS_CGI_PATH"]:$conf->global->AWSTATS_CGI_PATH) . "\" size=\"50\"></td>";
+print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_CGI_PATH\" value=\"". dol_escape_htmltag(GETPOSTISSET("AWSTATS_CGI_PATH") ? GETPOST("AWSTATS_CGI_PATH") : getDolGlobalString("AWSTATS_CGI_PATH")) . "\" size=\"50\"></td>";
 print "<td>http://myserver/awstats/awstats.pl<br>http://myserver/cgi-bin/awstats.pl?configdir=/home/awstats/conf";
 print "</td>";
 print "</tr>";
@@ -147,7 +147,7 @@ print "</tr>";
 $var=!$var;
 print "<tr ".$bc[$var].">";
 print '<td class="fieldrequired">'.$langs->trans("AWSTATS_PROG_PATH")."</td>";
-print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_PROG_PATH\" value=\"". ($_POST["AWSTATS_PROG_PATH"]?$_POST["AWSTATS_PROG_PATH"]:$conf->global->AWSTATS_PROG_PATH) . "\" size=\"50\"></td>";
+print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_PROG_PATH\" value=\"". dol_escape_htmltag(GETPOSTISSET("AWSTATS_PROG_PATH") ? GETPOST("AWSTATS_PROG_PATH") : getDolGlobalString("AWSTATS_PROG_PATH")) . "\" size=\"50\"></td>";
 print "<td>/usr/local/awstats/wwwroot/cgi-bin/awstats.pl<br>/usr/lib/cgi-bin/awstats.pl<br>c:\MyDir\awstats.pl";
 print "</td>";
 print "</tr>";
@@ -155,7 +155,7 @@ print "</tr>";
 $var=!$var;
 print "<tr ".$bc[$var].">";
 print "<td>".$langs->trans("AWSTATS_LIMIT_CONF")."</td>";
-print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_LIMIT_CONF\" value=\"". ($_POST["AWSTATS_LIMIT_CONF"]?$_POST["AWSTATS_LIMIT_CONF"]:$conf->global->AWSTATS_LIMIT_CONF) . "\" size=\"50\"></td>";
+print "<td><input type=\"text\" class=\"flat\" name=\"AWSTATS_LIMIT_CONF\" value=\"". dol_escape_htmltag(GETPOSTISSET("AWSTATS_LIMIT_CONF") ? GETPOST("AWSTATS_LIMIT_CONF") : getDolGlobalString("AWSTATS_LIMIT_CONF")) . "\" size=\"50\"></td>";
 print "<td>myconf1,myconf2";
 print "</td>";
 print "</tr>";

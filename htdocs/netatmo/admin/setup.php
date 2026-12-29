@@ -77,11 +77,18 @@ if ((float) DOL_VERSION >= 6) {
 }
 
 //test if "code" is provided in get parameters (which would mean that user has already accepted the app and has been redirected here)
-if (isset($_GET['code'])) {
+$statefromsession = empty($_SESSION['netatmo_oauthstateanticsrf']) ? '' : $_SESSION['netatmo_oauthstateanticsrf'];
+if (isset($_GET['code']) && ($statefromsession === '' || !hash_equals($statefromsession, (string) GETPOST('state', 'alphanohtml')))) {
+	// The answer does not match a request done by this user, so we refuse it
+	unset($_SESSION['netatmo_oauthstateanticsrf']);
+	setEventMessages('Value for state differs from value in session. Code is refused.', null, 'errors');
+} elseif (isset($_GET['code'])) {
+	unset($_SESSION['netatmo_oauthstateanticsrf']);
 	$config = array();
 	$config['client_id'] = $conf->global->NETATMO_CLIENT_ID;
 	$config['client_secret'] = $conf->global->NETATMO_CLIENT_SECRET;
 	$config['scope'] = 'read_presence';
+	$config['redirect_uri'] = dol_buildpath('/netatmo/admin/setup.php', 2);	// Same value than the one shown on this page
 	$client = new Netatmo\Clients\NAApiClient($config);
 
 	try {
@@ -116,10 +123,12 @@ if (isset($_GET['code'])) {
 	$config['client_id'] = $conf->global->NETATMO_CLIENT_ID;
 	$config['client_secret'] = $conf->global->NETATMO_CLIENT_SECRET;
 	$config['scope'] = 'read_presence';
+	$config['redirect_uri'] = dol_buildpath('/netatmo/admin/setup.php', 2);	// Same value than the one shown on this page
 	$client = new Netatmo\Clients\NAApiClient($config);
 
 	//redirect to Netatmo Authorize URL
-	$redirect_url = $client->getAuthorizeUrl();
+	$_SESSION['netatmo_oauthstateanticsrf'] = bin2hex(random_bytes(32));
+	$redirect_url = $client->getAuthorizeUrl($_SESSION['netatmo_oauthstateanticsrf']);
 	header("HTTP/1.1 ". OAUTH2_HTTP_FOUND);
 	//var_dump($redirect_url);exit;
 	header("Location: ". $redirect_url);
@@ -192,7 +201,7 @@ if ($action == 'edit') {
 		if (empty($conf->global->NETATMO_CLIENT_ID) || empty($conf->global->NETATMO_CLIENT_SECRET)) {
 			print $langs->trans("FillAndSaveAccountIdAndSecret");
 		} else {
-			$oauthurl = $_SERVER["PHP_SELF"].'?action=createtoken';
+			$oauthurl = $_SERVER["PHP_SELF"].'?action=createtoken&token='.newToken();
 
 			$completeoauthurl=$oauthurl;
 			/*$completeoauthurl.='?response_type=code&client_id='.urlencode($conf->global->NETATMO_CLIENT_ID);
@@ -212,10 +221,10 @@ if ($action == 'edit') {
 					print ' - '.$langs->trans("DateCreation").'='.dol_print_date($token_date_last_update, 'dayhour').' - '.$langs->trans("Entity").'='.$token_entity;
 				} else dol_print_error($db);
 				print ':<br>';
-				if (! empty($conf->global->NETATMO_WEB_TOKEN)) print '<div class="quatrevingtpercent" style="max-width: 800px; overflow: scroll; border: 1px solid #aaa;">' . getDolGlobalString('NETATMO_WEB_TOKEN').'</div>';
+				if (! empty($conf->global->NETATMO_WEB_TOKEN)) print '<div class="quatrevingtpercent" style="max-width: 800px; overflow: scroll; border: 1px solid #aaa;">'.dol_escape_htmltag(dol_substr(getDolGlobalString('NETATMO_WEB_TOKEN'), 0, 6)).'...</div>';
 				print '<br>';
 				print 'Current session token:<br>';
-				if (! empty($_SESSION['netatmo_web_token_'.$conf->entity])) print '<div class="quatrevingtpercent" style="max-width: 800px; overflow: scroll; border: 1px solid #aaa;">'.$_SESSION['netatmo_web_token_'.$conf->entity].'</div>';
+				if (! empty($_SESSION['netatmo_web_token_'.$conf->entity])) print '<div class="quatrevingtpercent" style="max-width: 800px; overflow: scroll; border: 1px solid #aaa;">'.dol_escape_htmltag(dol_substr($_SESSION['netatmo_web_token_'.$conf->entity], 0, 6)).'...</div>';
 				else print $langs->trans("None");
 				print '<br>';
 				print '<br>';

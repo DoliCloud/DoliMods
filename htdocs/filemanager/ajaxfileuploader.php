@@ -25,7 +25,6 @@
 //if (! defined('NOREQUIREDB'))    define('NOREQUIREDB','1');
 //if (! defined('NOREQUIRESOC'))   define('NOREQUIRESOC','1');
 //if (! defined('NOREQUIRETRAN'))  define('NOREQUIRETRAN','1');
-if (! defined('NOCSRFCHECK'))    define('NOCSRFCHECK', '1');
 if (! defined('NOTOKENRENEWAL')) define('NOTOKENRENEWAL', '1');
 if (! defined('NOREQUIREMENU'))  define('NOREQUIREMENU', '1'); // If there is no menu to show
 if (! defined('NOREQUIREHTML'))  define('NOREQUIREHTML', '1'); // If we don't need to load the html.form.class.php
@@ -50,15 +49,24 @@ if (! $res) die("Include of main fails");
 
 include_once DOL_DOCUMENT_ROOT.'/core/lib/json.lib.php';
 include_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';
+dol_include_once("/filemanager/class/filemanagerroots.class.php");
 
 //print_r($_POST);
 //print_r($_GET);
 $upload_dir=GETPOST('upload_dir');
 
+// Security check
+if (!isModEnabled('filemanager') || !$user->hasRight('filemanager', 'create')) {
+	accessforbidden();
+}
+$filemanagerroots=new FilemanagerRoots($db);
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && !$filemanagerroots->isPathAllowed($upload_dir)) {
+	accessforbidden();
+}
+
 header('Content-type: application/json');
 header('Pragma: no-cache');
 header('Cache-Control: no-cache');
-header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: OPTIONS, HEAD, GET, POST, PUT, DELETE');
 
 

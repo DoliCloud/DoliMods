@@ -11,7 +11,6 @@
  *		\version    $Id: pre.inc.php,v 1.4 2011/01/16 14:38:46 eldy Exp $
  */
 
-define('NOCSRFCHECK', 1);
 
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -28,6 +27,11 @@ if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main
 if (! $res && file_exists("../../../../main.inc.php")) $res=@include "../../../../main.inc.php";
 if (! $res && preg_match('/\/nltechno([^\/]*)\//', $_SERVER["PHP_SELF"], $reg)) $res=@include "../../../dolibarr".$reg[1]."/htdocs/main.inc.php"; // Used on dev env only
 if (! $res) die("Include of main fails");
+
+// Security check: all pages using this file are admin pages
+if (!isModEnabled('bittorrent') || !$user->admin) {
+	accessforbidden();
+}
 
 global $website_url;
 require_once "./config.php";

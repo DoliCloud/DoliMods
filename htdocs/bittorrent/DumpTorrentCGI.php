@@ -17,6 +17,7 @@ This script parses a torrent file and displays detailed information about it.
 </td></tr>
 </table><br>
 <form enctype="multipart/form-data" method="POST" action="<?php echo $_SERVER["PHP_SELF"]; ?>">
+<input type="hidden" name="token" value="<?php echo newToken(); ?>">
 Torrent file: <input type="file" name="torrent" size="40"><br>
 <br>
 OR

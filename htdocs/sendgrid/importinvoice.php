@@ -56,6 +56,11 @@ require_once DOL_DOCUMENT_ROOT."/core/class/html.formfile.class.php";
 
 $langs->loadLangs(array("bills", "orders", "sendgrid@sendgrid"));
 
+// Security check
+if (!isModEnabled('sendgrid') || !$user->hasRight('sendgrid', 'importinvoice') || $user->socid > 0) {
+	accessforbidden();
+}
+
 //$url_pdf="https://www.sendgrid.com/cgi-bin/order/facture.pdf";
 
 $endpoint = empty($conf->global->SENDGRID_ENDPOINT)?'https://api.sendgrid.com/v3/billing':$conf->global->SENDGRID_ENDPOINT;

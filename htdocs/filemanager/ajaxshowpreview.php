@@ -26,7 +26,6 @@
  * 				ajaxpreview.php?action=preview&modulepart=repfichierconcerne&file=pathrelatifdufichier
  */
 
-if (! defined('NOCSRFCHECK'))    define('NOCSRFCHECK', '1');
 if (! defined('NOTOKENRENEWAL')) define('NOTOKENRENEWAL', 1); // Disables token renewal
 if (! defined('NOREQUIREMENU')) define('NOREQUIREMENU', '1');
 if (! defined('NOREQUIREHTML')) define('NOREQUIREHTML', '1');
@@ -70,6 +69,7 @@ $original_file=GETPOST("file");
 $modulepart=GETPOST("modulepart");
 $urlsource=GETPOST("urlsource");
 $rootpath=GETPOST("rootpath");
+$rootid=(int) $rootpath;		// Only the id of a root is allowed, never a path
 
 $langs->load("filemanager@filemanager");
 $langs->load("other");
@@ -97,11 +97,11 @@ if ($modulepart) {
 	// We check permission and we set the directory
 
 	// Wrapping for filemanager
-	if ($modulepart == 'filemanager') {
+	if ($modulepart == 'filemanager' && $rootid > 0) {
 		$dirnameslash=str_replace(array("\\","/"), "/", dirname($original_file));
 		$rootpathslash=str_replace(array("\\","/"), "/", $rootpath);
 		//print "x".$dirnameslash." - ".preg_quote($rootpathslash,'/');
-		if (preg_match('/^'.preg_quote($rootpathslash, '/').'/', $dirnameslash)) {
+		if ($filemanagerroots->isPathAllowed($original_file, $rootid)) {
 			$accessallowed=1;
 		}
 	}
@@ -139,6 +139,7 @@ if (preg_match('/\.\./', $original_file) || preg_match('/[<>|]/', $original_file
 
 // Check permissions
 if (! $user->hasRight('filemanager', 'read')) accessforbidden();
+if ($action == 'remove_file' && ! $user->hasRight('filemanager', 'create')) accessforbidden();
 
 
 
@@ -213,7 +214,7 @@ print '<hr>';
 // Dir
 if ($type == 'directory') {
 	print '<table class="nobordernopadding">';
-	print '<tr><td>'.$langs->trans("Directory").':</td><td>&nbsp; <b><span class="fmvalue">'.$original_file.'</span></b></td></tr>';
+	print '<tr><td>'.$langs->trans("Directory").':</td><td>&nbsp; <b><span class="fmvalue">'.dol_escape_htmltag($original_file).'</span></b></td></tr>';
 
 	//print $langs->trans("FullPath").': '.$original_file_osencoded.'<br>';
 	//print $langs->trans("Mime-type").': '.$type.'<br>';
@@ -308,7 +309,8 @@ if ($type == 'directory') {
 
 
 	<form id="fileupload" method="post" action="<?php echo dol_buildpath('/filemanager/ajaxfileuploader.php', 1); ?>" enctype="multipart/form-data">
-		<input type="hidden" name="upload_dir" value="<?php echo $original_file; ?>">
+		<input type="hidden" name="token" value="<?php echo currentToken(); ?>">
+		<input type="hidden" name="upload_dir" value="<?php echo dol_escape_htmltag($original_file); ?>">
 		<input type="file" name="files">
 		<button type="submit">OK</button>
 	</form>
@@ -338,16 +340,16 @@ if ($type == 'directory') {
 		print '<li class="filedirelem largebutton" style="height: 100px !important;">';
 		print '<br><br>';
 		print '<img src="'.DOL_URL_ROOT.'/theme/common/mime/'.$mimeimg.'"><br>';
-		print dol_nl2br(dol_trunc($val['name'], 24, 'wrap'), 1);
+		print dol_nl2br(dol_escape_htmltag(dol_trunc($val['name'], 24, 'wrap'), 0, 1), 1);
 		print '</li>'."\n";
 	}
 
 	print '</ul></div>'."\n";
 } else {
 	print '<table class="nobordernopadding" width="100%">';
-	print '<tr><td>'.$langs->trans("File").'</td><td><b><span class="fmvalue wordbreak">'.$original_file.'</span></b></td></tr>';
+	print '<tr><td>'.$langs->trans("File").'</td><td><b><span class="fmvalue wordbreak">'.dol_escape_htmltag($original_file).'</span></b></td></tr>';
 	print '<tr><td>'.$langs->trans("Mime-type").'</td><td><span class="fmvalue">'.$type.'</span></td>';
-	print '<td align="right"><a data-ajax="false" href="'.dol_buildpath('/filemanager/document.php', 1).'?modulepart=filemanager&id='.$id.'&rootpath='.$rootpath.'&file='.urlencode($original_file).'">'.$langs->trans("Download").'</a></td>';
+	print '<td align="right"><a data-ajax="false" href="'.dol_buildpath('/filemanager/document.php', 1).'?modulepart=filemanager&id='.((int) $id).'&rootpath='.((int) $rootid).'&file='.urlencode($original_file).'">'.$langs->trans("Download").'</a></td>';
 	print '</tr>';
 
 	$info=stat($original_file_osencoded);
@@ -398,7 +400,9 @@ if ($type == 'directory') {
 			print '<b>'.$langs->trans("Preview")."</b><br>\n";
 			print '<hr>';
 
-			readfile($original_file_osencoded);
+			// The file is shown into a sandboxed iframe so its javascript can't be executed with the session of the user
+			$out=file_get_contents($original_file_osencoded);
+			print '<iframe sandbox width="100%" height="600" srcdoc="'.htmlspecialchars($out, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8').'"></iframe>';
 			//$out=file_get_contents($original_file_osencoded);
 			//print $out;
 		} else // If not a HTML file
@@ -463,8 +467,8 @@ if ($type == 'directory') {
 				if ($handle) {
 					while (!feof($handle) && $i < $maxlines) {
 						$buffer = fgets($handle, $maxsize);
-						if (utf8_check($buffer)) $out.=$buffer."<br>\n";
-						else $out.=utf8_encode($buffer)."<br>\n";
+						if (utf8_check($buffer)) $out.=htmlspecialchars($buffer, ENT_QUOTES, 'UTF-8')."<br>\n";
+						else $out.=htmlspecialchars(utf8_encode($buffer), ENT_QUOTES, 'UTF-8')."<br>\n";
 						$i++;
 					}
 					if (!feof($handle)) $more=1;

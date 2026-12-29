@@ -159,8 +159,9 @@ class JavaScriptPacker
 	{
 		$parser = new ParseMaster();
 		// replace: $name -> n, $$name -> na
-		$parser->add('/((\\x24+)([a-zA-Z$_]+))(\\d*)/',
-					 array('fn' => '_replace_name')
+		$parser->add(
+			'/((\\x24+)([a-zA-Z$_]+))(\\d*)/',
+			array('fn' => '_replace_name')
 		);
 		// replace: _name -> _0, double-underscore (__name) is ignored
 		$regexp = '/\\b_[A-Za-z\\d]\\w*/';
@@ -169,7 +170,8 @@ class JavaScriptPacker
 		// quick ref
 		$encoded = $keywords['encoded'];
 
-		$parser->add($regexp,
+		$parser->add(
+			$regexp,
 			array(
 				'fn' => '_replace_encoded',
 				'data' => $encoded
@@ -194,7 +196,8 @@ class JavaScriptPacker
 		$encoded = $keywords['encoded'];
 
 		// encode
-		$parser->add($regexp,
+		$parser->add(
+			$regexp,
 			array(
 				'fn' => '_replace_encoded',
 				'data' => $encoded
@@ -414,7 +417,8 @@ class JavaScriptPacker
 
 		if ($charCode > 35)
 			return $res . chr($charCode + 29);
-		else return $res . base_convert($charCode, 10, 36);
+		else
+			return $res . base_convert($charCode, 10, 36);
 	}
 
 	// use high-ascii values
@@ -462,7 +466,8 @@ class JavaScriptPacker
 	{
 		if (defined('self::JSFUNCTION'.$aName))
 			return constant('self::JSFUNCTION'.$aName);
-		else return '';
+		else
+			return '';
 	}
 
 	// JavaScript Functions used.
@@ -479,47 +484,47 @@ class JavaScriptPacker
 	// NOTE ! : without the ';' final.
 	const JSFUNCTION_unpack =
 
-	'function ($packed, $ascii, $count, $keywords, $encode, $decode) {
-    while ($count--) {
-        if ($keywords[$count]) {
-            $packed = $packed.replace(new RegExp(\'\\\\b\' + $encode($count) + \'\\\\b\', \'g\'), $keywords[$count]);
-        }
-    }
+'function ($packed, $ascii, $count, $keywords, $encode, $decode) {
+	while ($count--) {
+		if ($keywords[$count]) {
+			$packed = $packed.replace(new RegExp(\'\\\\b\' + $encode($count) + \'\\\\b\', \'g\'), $keywords[$count]);
+		}
+	}
 
-    return $packed;
+	return $packed;
 }';
-	/*
-	'function ($packed, $ascii, $count, $keywords, $encode, $decode) {
+/*
+'function ($packed, $ascii, $count, $keywords, $encode, $decode) {
 	while ($count--)
 		if ($keywords[$count])
 			$packed = $packed.replace(new RegExp(\'\\\\b\' + $encode($count) + \'\\\\b\', \'g\'), $keywords[$count]);
 
 	return $packed;
-	}';
-	*/
+}';
+*/
 
 	// code-snippet inserted into the unpacker to speed up decoding
 	const JSFUNCTION_decodeBody =
-	//_decode = function () {
-	// does the browser support String.replace where the
-	//  replacement value is a function?
+//_decode = function () {
+// does the browser support String.replace where the
+//  replacement value is a function?
 
-	'    if (!\'\'.replace(/^/, String)) {
-        // decode all the values we need
-        while ($count--) {
-            $decode[$encode($count)] = $keywords[$count] || $encode($count);
-        }
-        // global replacement function
-        $keywords = [function ($encoded) {return $decode[$encoded]}];
-        // generic match
-        $encode = function () {return \'\\\\w+\'};
-        // reset the loop counter -  we are now doing a global replace
-        $count = 1;
-    }
+'    if (!\'\'.replace(/^/, String)) {
+		// decode all the values we need
+		while ($count--) {
+			$decode[$encode($count)] = $keywords[$count] || $encode($count);
+		}
+		// global replacement function
+		$keywords = [function ($encoded) {return $decode[$encoded]}];
+		// generic match
+		$encode = function () {return \'\\\\w+\'};
+		// reset the loop counter -  we are now doing a global replace
+		$count = 1;
+	}
 ';
-	//};
-	/*
-	'   if (!\'\'.replace(/^/, String)) {
+//};
+/*
+'    if (!\'\'.replace(/^/, String)) {
 		// decode all the values we need
 		while ($count--) $decode[$encode($count)] = $keywords[$count] || $encode($count);
 		// global replacement function
@@ -529,37 +534,38 @@ class JavaScriptPacker
 		// reset the loop counter -  we are now doing a global replace
 		$count = 1;
 	}';
-	*/
+*/
 
 	 // zero encoding
 	 // characters: 0123456789
 	 const JSFUNCTION_encode10 =
-	'function ($charCode) {
-    return $charCode;
+'function ($charCode) {
+	return $charCode;
 }';//;';
 
 	 // inherent base36 support
 	 // characters: 0123456789abcdefghijklmnopqrstuvwxyz
 	 const JSFUNCTION_encode36 =
-	'function ($charCode) {
-    return $charCode.toString(36);
+'function ($charCode) {
+	return $charCode.toString(36);
 }';//;';
 
 	// hitch a ride on base36 and add the upper case alpha characters
 	// characters: 0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ
 	const JSFUNCTION_encode62 =
-	'function ($charCode) {
-    return ($charCode < _encoding ? \'\' : arguments.callee(parseInt($charCode / _encoding))) +
-    (($charCode = $charCode % _encoding) > 35 ? String.fromCharCode($charCode + 29) : $charCode.toString(36));
+'function ($charCode) {
+	return ($charCode < _encoding ? \'\' : arguments.callee(parseInt($charCode / _encoding))) +
+	(($charCode = $charCode % _encoding) > 35 ? String.fromCharCode($charCode + 29) : $charCode.toString(36));
 }';
 
 	// use high-ascii values
 	// characters: ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜÝÞßàáâãäåæçèéêëìíîïðñòóôõö÷øùúûüýþ
 	const JSFUNCTION_encode95 =
-	'function ($charCode) {
-    return ($charCode < _encoding ? \'\' : arguments.callee($charCode / _encoding)) +
-        String.fromCharCode($charCode % _encoding + 161);
+'function ($charCode) {
+	return ($charCode < _encoding ? \'\' : arguments.callee($charCode / _encoding)) +
+		String.fromCharCode($charCode % _encoding + 161);
 }';
+
 }
 
 class ParseMaster
@@ -673,10 +679,13 @@ class ParseMaster
 				$replacement = $pattern[self::REPLACEMENT];
 
 				if (is_array($replacement) && isset($replacement['fn'])) {
+
 					if (isset($replacement['data'])) $this->buffer = $replacement['data'];
 					return call_user_func(array(&$this, $replacement['fn']), $arguments, $i);
+
 				} elseif (is_int($replacement)) {
 					return $arguments[$replacement + $i];
+
 				}
 				$delete = ($this->escapeChar == '' ||
 						   strpos($arguments[$i], $this->escapeChar) === false)
@@ -684,7 +693,7 @@ class ParseMaster
 
 				return $delete . $replacement;
 
-				// skip over references to sub-expressions
+			// skip over references to sub-expressions
 			} else {
 				$i += $pattern[self::LENGTH];
 			}
@@ -732,6 +741,7 @@ class ParseMaster
 				array(&$this, '_escapeBis'),
 				$string
 			);
+
 		} else {
 			return $string;
 		}
@@ -755,6 +765,7 @@ class ParseMaster
 				array(&$this, '_unescapeBis'),
 				$string
 			);
+
 		} else {
 			return $string;
 		}
@@ -762,7 +773,8 @@ class ParseMaster
 	private function _unescapeBis()
 	{
 		if (isset($this->_escaped[$this->buffer['i']])
-			&& $this->_escaped[$this->buffer['i']] != '') {
+			&& $this->_escaped[$this->buffer['i']] != '')
+		{
 			 $temp = $this->_escaped[$this->buffer['i']];
 		} else {
 			$temp = '';

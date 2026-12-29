@@ -11,7 +11,6 @@
  *		\author		Laurent Destailleur
  */
 
-define('NOCSRFCHECK', 1);
 
 // Load Dolibarr environment
 $res=0;
@@ -45,6 +44,11 @@ if (method_exists($user, 'loadRights')) {
 	$user->loadRights();
 } else {
 	$user->getrights();
+}
+
+// Security check
+if (!isModEnabled('google') || !getDolGlobalString('GOOGLE_ENABLE_AGENDA') || $user->socid > 0) {
+	accessforbidden();
 }
 
 // Get parameters

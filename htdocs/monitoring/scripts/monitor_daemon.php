@@ -321,7 +321,7 @@ function process_probe_x(&$object, $maxloops = 0)
 					$value1='U';
 					$value2=max(round($object['max']), 1);
 					$nbko++;
-					$errortext='Failed to find string "'.$object['checkkey'].'" into reponse string.\nResponse string is '.$result['content'];
+					$errortext='Failed to find string "'.$object['checkkey'].'" into response string.\nResponse string is '.$result['content'];
 				}
 			}
 

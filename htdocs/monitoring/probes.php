@@ -63,6 +63,9 @@ $id=GETPOST('id', 'int');
 /*
  * Actions
  */
+
+if (in_array($action, array('confirm_deleteprobe', 'modify', 'add')) && !$user->hasRight('monitoring', 'create')) accessforbidden();
+
 if ($action == 'confirm_deleteprobe' && ! GETPOST('cancel')) {
 	$probe=new Monitoring_probes($db);
 	$result=$probe->fetch($id);
@@ -92,7 +95,7 @@ if ($action == 'modify' && ! GETPOST('cancel')) {
 	$probe->useproxy=GETPOST('probe_useproxy');
 	$probe->checkkey=GETPOST('probe_checkkey');
 	$probe->maxvalue=GETPOST('probe_maxvalue');
-	$probe->frequency=GETPOST('probe_frequency');
+	$probe->frequency=GETPOST('probe_frequency')>0?GETPOST('probe_frequency'):10;
 	$probe->useproxy=GETPOST('probe_useproxy');
 	$probe->active=GETPOST('probe_active');
 
@@ -205,7 +208,7 @@ if ($action != 'edit') {
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td class="fieldrequired">'.$langs->trans("URL").'</td>';
-	print '<td><input type="text" name="probe_url" value="'.$_POST["probe_url"].'" size="64"></td>';
+	print '<td><input type="text" name="probe_url" value="'.dol_escape_htmltag(GETPOST('probe_url')).'" size="64"></td>';
 	print '<td>http://mywebsite.com/mylogonpage.php<br>';
 	print 'tcp://localhost:81<br>';
 	print '</td>';
@@ -214,7 +217,7 @@ if ($action != 'edit') {
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td class="fieldrequired">'.$langs->trans("Parameters").'</td>';
-	print '<td><textarea cols="60" name="probe_url_params" size="64">'.$_POST["probe_url_params"].'</textarea></td>';
+	print '<td><textarea cols="60" name="probe_url_params" size="64">'.dol_escape_htmltag(GETPOST('probe_url_params'), 0, 1).'</textarea></td>';
 	print '<td>param1=value1&amp;param2=valu2';
 	//print '<br>tcp://localhost:81<br>';
 	print '</td>';
@@ -334,12 +337,12 @@ if ($action != 'edit') {
 			$var=!$var;
 			print "<tr ".$bc[$var].">";
 			print "<td>".$obj->rowid."</td>";
-			print "<td>".$obj->title."</td>";
-			print "<td>".$obj->typeprot."</td>";
-			print '<td><a href="'.$obj->url.'" target="_blank">'.dol_trunc($obj->url, 32, 'middle')."</a></td>";
+			print "<td>".dol_escape_htmltag($obj->title)."</td>";
+			print "<td>".dol_escape_htmltag($obj->typeprot)."</td>";
+			print '<td>'.monitoring_print_url($obj->url, 32)."</td>";
 			print "<td>".yn($obj->useproxy)."</td>";
 			print "<td>".$obj->frequency."</td>";
-			print "<td>".$obj->checkkey."</td>";
+			print "<td>".dol_escape_htmltag($obj->checkkey)."</td>";
 			print "<td>".$obj->maxval."</td>";
 			print '<td class="center">'.yn($obj->active)."</td>";
 			/*print '<td class="center">';
@@ -391,7 +394,7 @@ if ($action != 'edit') {
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td width="200" class="fieldrequired">'.$langs->trans("Title").'</td>';
-	print '<td><input type="text" name="probe_title" value="'.($_POST['probe_title']?$_POST['probe_title']:$probe->title).'" size="64"></td>';
+	print '<td><input type="text" name="probe_title" value="'.dol_escape_htmltag($_POST['probe_title']?$_POST['probe_title']:$probe->title).'" size="64"></td>';
 	print '<td>My web site</td>';
 	print '</tr>';
 
@@ -408,14 +411,14 @@ if ($action != 'edit') {
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td class="fieldrequired">'.$langs->trans("URL").'</td>';
-	print '<td><input type="text" name="probe_url" value="'.($_POST['probe_url']?$_POST['probe_url']:$probe->url).'" size="64"></td>';
+	print '<td><input type="text" name="probe_url" value="'.dol_escape_htmltag($_POST['probe_url']?$_POST['probe_url']:$probe->url).'" size="64"></td>';
 	print '<td>http://mywebsite.com/mylogonpage.php</td>';
 	print '</tr>';
 
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td class="fieldrequired">'.$langs->trans("Parameters").'</td>';
-	print '<td><textarea cols="60" name="probe_url_params" size="64">'.($_POST['probe_url_params']?$_POST['probe_url_params']:$probe->url_params).'</textarea></td>';
+	print '<td><textarea cols="60" name="probe_url_params" size="64">'.dol_escape_htmltag($_POST['probe_url_params']?$_POST['probe_url_params']:$probe->url_params, 0, 1).'</textarea></td>';
 	print '<td>param1=value1&amp;param2=valu2';
 	//print '<br>tcp://localhost:81<br>';
 	print '</td>';
@@ -435,7 +438,7 @@ if ($action != 'edit') {
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td>'.$langs->trans("Frequency").'</td>';
-	print '<td><input type="text" name="probe_frequency" value="'.($_POST['probe_frequency']?$_POST['probe_frequency']:$probe->frequency).'" size="2"> '.$langs->trans("seconds").'</td>';
+	print '<td><input type="text" name="probe_frequency" value="'.dol_escape_htmltag($_POST['probe_frequency']?$_POST['probe_frequency']:$probe->frequency).'" size="2"> '.$langs->trans("seconds").'</td>';
 	print '<td>10</td>';
 	print '</tr>';
 
@@ -448,14 +451,14 @@ if ($action != 'edit') {
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td>'.$langs->trans("CheckKey").'</td>';
-	print '<td><input type="text" name="probe_checkkey" value="'.($_POST['probe_checkkey']?$_POST['probe_checkkey']:$probe->checkkey).'" size="64"></td>';
+	print '<td><input type="text" name="probe_checkkey" value="'.dol_escape_htmltag($_POST['probe_checkkey']?$_POST['probe_checkkey']:$probe->checkkey).'" size="64"></td>';
 	print '<td>Welcome</td>';
 	print '</tr>';
 
 	$var=!$var;
 	print '<tr '.$bc[$var].'>';
 	print '<td>'.$langs->trans("MaxValue").'</td>';
-	print '<td><input type="text" name="probe_maxvalue" value="'.($_POST['probe_maxvalue']?$_POST['probe_maxvalue']:$probe->maxvalue).'" size="2"></td>';
+	print '<td><input type="text" name="probe_maxvalue" value="'.dol_escape_htmltag($_POST['probe_maxvalue']?$_POST['probe_maxvalue']:$probe->maxvalue).'" size="2"></td>';
 	print '<td>1000</td>';
 	print '</tr>';
 

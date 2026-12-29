@@ -62,9 +62,12 @@ if (function_exists("bcadd")) {
 	 */
 	function sqlAdd($left, $right)
 	{
+		global $db;
+
 		$query = 'SELECT '.$left.'+'.$right;
-		$results = mysql_query($query) or showError("Database error.");
-		return mysql_result($results, 0, 0);
+		$results = $db->query($query) or showError("Database error.");
+		$row = $db->fetch_row($results);
+		return $row[0];
 	}
 
 	/**
@@ -76,9 +79,12 @@ if (function_exists("bcadd")) {
 	 */
 	function sqlSubtract($left, $right)
 	{
+		global $db;
+
 		$query = 'SELECT '.$left.'-'.$right;
-		$results = mysql_query($query) or showError("Database error");
-		return mysql_result($results, 0, 0);
+		$results = $db->query($query) or showError("Database error");
+		$row = $db->fetch_row($results);
+		return $row[0];
 	}
 
 	/**
@@ -90,9 +96,12 @@ if (function_exists("bcadd")) {
 	 */
 	function sqlDivide($left, $right)
 	{
+		global $db;
+
 		$query = 'SELECT '.$left.'/'.$right;
-		$results = mysql_query($query) or showError("Database error");
-		return mysql_result($results, 0, 0);
+		$results = $db->query($query) or showError("Database error");
+		$row = $db->fetch_row($results);
+		return $row[0];
 	}
 
 	/**
@@ -104,9 +113,12 @@ if (function_exists("bcadd")) {
 	 */
 	function sqlMultiply($left, $right)
 	{
+		global $db;
+
 		$query = 'SELECT '.$left.'*'.$right;
-		$results = mysql_query($query) or showError("Database error");
-		return mysql_result($results, 0, 0);
+		$results = $db->query($query) or showError("Database error");
+		$row = $db->fetch_row($results);
+		return $row[0];
 	}
 
 
@@ -120,9 +132,11 @@ if (function_exists("bcadd")) {
  */
 function quickQuery($query)
 {
-	$results = @mysql_query($query);
+	global $db;
+
+	$results = $db->query($query);
 	if (!is_bool($results))
-		mysql_free_result($results);
+		$db->free($results);
 	else return $results;
 	return true;
 }
@@ -181,22 +195,22 @@ function errorMessage()
  */
 function makeTorrent($hash, $tolerate = false)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	if (strlen($hash) != 40)
 		showError("makeTorrent: Received an invalid hash");
 	$result = true;
 	$query = "CREATE TABLE ".$prefix."x$hash (peer_id char(40) NOT NULL default '', bytes bigint NOT NULL default 0, ip char(50) NOT NULL default 'error.x', port smallint UNSIGNED NOT NULL default \"0\", status enum('leecher','seeder') NOT NULL, lastupdate int unsigned NOT NULL default 0, sequence int unsigned AUTO_INCREMENT NOT NULL, natuser enum('N', 'Y') not null default 'N', primary key(sequence), unique(peer_id)) ENGINE = innodb";
-	if (!@mysql_query($query))
+	if (!$db->query($query))
 		$result = false;
 	if (!$result && !$tolerate)
 		return false;
 	//peercaching is ALWAYS on
-	$query = "CREATE TABLE ".$prefix."y$hash (sequence int unsigned NOT NULL default 0, with_peerid char(101) NOT NULL default '', without_peerid char(40) NOT NULL default '', compact char(6) NOT NULL DEFAULT '', unique k (sequence)) DELAY_KEY_WRITE=1 CHECKSUM=0 ENGINE = innodb";
-	mysql_query($query);
+	$query = "CREATE TABLE ".$prefix."y$hash (sequence int unsigned NOT NULL default 0, with_peerid varbinary(101) NOT NULL default '', without_peerid char(40) NOT NULL default '', compact binary(6) NOT NULL DEFAULT '', unique k (sequence)) DELAY_KEY_WRITE=1 CHECKSUM=0 ENGINE = innodb";
+	$db->query($query);
 
 	$query = "INSERT INTO ".$prefix."summary set info_hash=\"".$hash."\", lastSpeedCycle=UNIX_TIMESTAMP()";
-	if (!@mysql_query($query))
+	if (!$db->query($query))
 		$result = false;
 	return $result;
 }
@@ -210,14 +224,15 @@ function makeTorrent($hash, $tolerate = false)
  */
 function verifyTorrent($hash)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	$query = "SELECT COUNT(*) FROM ".$prefix."summary where info_hash=\"$hash\"";
 	dol_syslog("funcsv2::verifyTorrent sql=".$query);
 
-	$results = mysql_query($query);
+	$results = $db->query($query);
 
-	$res = mysql_result($results, 0, 0);
+	$row = $db->fetch_row($results);
+	$res = $row ? $row[0] : 0;
 
 	if ($res == 1) {
 		dol_syslog("funcsv3::verifyTorrent OK", LOG_DEBUG);
@@ -245,6 +260,27 @@ function verifyHash($input)
 
 
 /**
+ * Add a peer into the cache table of a torrent. Binary data are sent in hexadecimal to not depend on the charset of connection.
+ *
+ * @param 	string	$hash		Info hash of the torrent
+ * @param 	int		$sequence	Id of the peer
+ * @param 	string	$ip			Peer IP address
+ * @param 	int		$port		Peer port
+ * @param 	string	$peer_id	Peer id (hexadecimal)
+ * @return	bool
+ */
+function addPeerCache($hash, $sequence, $ip, $port, $peer_id)
+{
+	global $db, $prefix;
+
+	$compact = bin2hex(pack('Nn', (int) ip2long($ip), $port));
+	$peerid = bin2hex('2:ip' . strlen($ip) . ':' . $ip . '7:peer id20:' . bt_hex2bin($peer_id) . "4:porti{$port}e");
+	$no_peerid = $db->escape('2:ip' . strlen($ip) . ':' . $ip . "4:porti{$port}e");
+	$result = $db->query("INSERT INTO ".$prefix."y$hash SET sequence=".((int) $sequence).", compact=X'$compact', with_peerid=X'$peerid', without_peerid=\"$no_peerid\"");
+	return $result ? true : false;
+}
+
+/**
  * Returns info on one peer
  *
  * @param 	string	$user	Peer id
@@ -253,25 +289,25 @@ function verifyHash($input)
  */
 function getPeerInfo($user, $hash)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	// If "trackerid" is set, let's try that
 	if (isset($GLOBALS["trackerid"])) {
-		$query = "SELECT peer_id,bytes,ip,port,status,lastupdate,sequence FROM ".$prefix."x$hash WHERE sequence=${GLOBALS["trackerid"]}";
-		$results = mysql_query($query) or showError("Tracker error: invalid torrent");
-		$data = mysql_fetch_assoc($results);
+		$query = "SELECT peer_id,bytes,ip,port,status,lastupdate,sequence FROM ".$prefix."x$hash WHERE sequence={$GLOBALS["trackerid"]}";
+		$results = $db->query($query) or showError("Tracker error: invalid torrent");
+		$data = $db->fetch_array($results);
 		if (!$data || $data["peer_id"] != $user) {
 			// Damn, but don't crash just yet.
 			$query = "SELECT peer_id,bytes,ip,port,status,lastupdate,sequence FROM ".$prefix."x$hash WHERE peer_id=\"$user\"";
-			$results = mysql_query($query) or showError("Tracker error: invalid torrent");
-			$data = mysql_fetch_assoc($results);
-			$GLOBALS["trackerid"] = $data["sequence"];
+			$results = $db->query($query) or showError("Tracker error: invalid torrent");
+			$data = $db->fetch_array($results);
+			$GLOBALS["trackerid"] = $data ? $data["sequence"] : null;
 		}
 	} else {
 		$query = "SELECT peer_id,bytes,ip,port,status,lastupdate,sequence FROM ".$prefix."x$hash WHERE peer_id=\"$user\"";
-		$results = mysql_query($query) or showError("Tracker error: invalid torrent");
-		$data = mysql_fetch_assoc($results);
-		$GLOBALS["trackerid"] = $data["sequence"];
+		$results = $db->query($query) or showError("Tracker error: invalid torrent");
+		$data = $db->fetch_array($results);
+		$GLOBALS["trackerid"] = $data ? $data["sequence"] : null;
 	}
 
 	if (!($data))
@@ -289,30 +325,31 @@ function getPeerInfo($user, $hash)
  */
 function getRandomPeers($hash, $where = "")
 {
-	global $prefix;
+	global $db, $prefix;
 
 	// Don't want to send a bad "num peers" for new seeds
 	if ($GLOBALS["NAT"])
-		$results = mysql_query("SELECT COUNT(*) FROM ".$prefix."x$hash WHERE natuser = 'N'");
-	else $results = mysql_query("SELECT COUNT(*) FROM ".$prefix."x$hash");
+		$results = $db->query("SELECT COUNT(*) FROM ".$prefix."x$hash WHERE natuser = 'N'");
+	else $results = $db->query("SELECT COUNT(*) FROM ".$prefix."x$hash");
 
-	$peercount = mysql_result($results, 0, 0);
+	$row = $db->fetch_row($results);
+	$peercount = $row ? $row[0] : 0;
 
 	// ORDER BY RAND() is expensive. Don't do it when the load gets too high
 	if ($peercount < 500)
-		$query = "SELECT ".((isset($_GET["no_peer_id"]) && $_GET["no_peer_id"] == 1) ? "" : "peer_id,")."ip, port, status FROM ".$prefix."x$hash ".$where." ORDER BY RAND() LIMIT ${GLOBALS['maxpeers']}";
-	else $query = "SELECT ".((isset($_GET["no_peer_id"]) && $_GET["no_peer_id"] == 1) ? "" : "peer_id,")."ip, port, status FROM ".$prefix."x$hash LIMIT ".@mt_rand(0, $peercount - $GLOBALS["maxpeers"]).", ${GLOBALS['maxpeers']}";
+		$query = "SELECT ".((isset($_GET["no_peer_id"]) && $_GET["no_peer_id"] == 1) ? "" : "peer_id,")."ip, port, status FROM ".$prefix."x$hash ".$where." ORDER BY RAND() LIMIT {$GLOBALS['maxpeers']}";
+	else $query = "SELECT ".((isset($_GET["no_peer_id"]) && $_GET["no_peer_id"] == 1) ? "" : "peer_id,")."ip, port, status FROM ".$prefix."x$hash LIMIT ".@mt_rand(0, $peercount - $GLOBALS["maxpeers"]).", {$GLOBALS['maxpeers']}";
 
-	$results = mysql_query($query);
+	$results = $db->query($query);
 	if (!$results)
 		return false;
 
 	$peerno = 0;
-	while ($return[] = mysql_fetch_assoc($results))
+	while ($return[] = $db->fetch_array($results))
 		$peerno++;
 
 	array_pop($return);
-	mysql_free_result($results);
+	$db->free($results);
 	$return['size'] = $peerno;
 
 	return $return;
@@ -332,7 +369,7 @@ function getRandomPeers($hash, $where = "")
  */
 function killPeer($userid, $hash, $left, $assumepeer = false)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	if (!$assumepeer) {
 		$peer = getPeerInfo($userid, $hash);
@@ -347,7 +384,7 @@ function killPeer($userid, $hash, $left, $assumepeer = false)
 	}
 
 	quickQuery("DELETE FROM ".$prefix."x$hash WHERE peer_id=\"$userid\"");
-	if (mysql_affected_rows() == 1) {
+	if ($db->affected_rows(null) == 1) {
 		//peercaching ALWAYS on
 		quickQuery("DELETE FROM ".$prefix."y$hash WHERE sequence=" . $peer["sequence"]);
 		if ($peer["status"] == "leecher")
@@ -370,16 +407,16 @@ function killPeer($userid, $hash, $left, $assumepeer = false)
  */
 function collectBytes($peer, $hash, $left)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	$peerid=$peer["peer_id"];
 
 	if (!$GLOBALS["countbytes"]) {
-		quickQuery("UPDATE ".$prefix."x$hash SET lastupdate=UNIX_TIMESTAMP() where " . (isset($GLOBALS["trackerid"]) ? "sequence=\"${GLOBALS["trackerid"]}\"" : "peer_id=\"$peerid\""));
+		quickQuery("UPDATE ".$prefix."x$hash SET lastupdate=UNIX_TIMESTAMP() where " . (isset($GLOBALS["trackerid"]) ? "sequence=\"{$GLOBALS["trackerid"]}\"" : "peer_id=\"$peerid\""));
 		return;
 	}
 	$diff = sqlSubtract($peer["bytes"], $left);
-	quickQuery("UPDATE ".$prefix."x$hash set " . (($diff != 0) ? "bytes=\"$left\"," : ""). " lastupdate=UNIX_TIMESTAMP() where " . (isset($GLOBALS["trackerid"]) ? "sequence=\"${GLOBALS["trackerid"]}\"" : "peer_id=\"$peerid\""));
+	quickQuery("UPDATE ".$prefix."x$hash set " . (($diff != 0) ? "bytes=\"$left\"," : ""). " lastupdate=UNIX_TIMESTAMP() where " . (isset($GLOBALS["trackerid"]) ? "sequence=\"{$GLOBALS["trackerid"]}\"" : "peer_id=\"$peerid\""));
 
 	// Anti-negative clause
 	if (((float) $diff) > 0)
@@ -437,10 +474,11 @@ function sendPeerList($peers)
  */
 function sendRandomPeers($info_hash)
 {
-	global $prefix;
+	global $db, $prefix;
 
-	$result = mysql_query("SELECT COUNT(*) FROM ".$prefix."y$info_hash");
-	$count = mysql_result($result, 0, 0);
+	$result = $db->query("SELECT COUNT(*) FROM ".$prefix."y$info_hash");
+	$row = $db->fetch_row($result);
+	$count = $row ? $row[0] : 0;
 
 	if (isset($_GET["compact"]) && $_GET["compact"] == '1')
 		$column = "compact";
@@ -455,7 +493,7 @@ function sendRandomPeers($info_hash)
 			$rand1 = mt_rand(0, $count-$GLOBALS["maxpeers"]);
 			$rand2 = mt_rand(0, $count-$GLOBALS["maxpeers"]);
 		} while (abs($rand1 - $rand2) < $GLOBALS["maxpeers"]/2);
-		$query = "(SELECT $column FROM ".$prefix."y$info_hash LIMIT $rand1, ".($GLOBALS["maxpeers"]/2). ") UNION (SELECT $column FROM ".$prefix."y$info_hash LIMIT $rand2, ".($GLOBALS["maxpeers"]/2). ")";
+		$query = "(SELECT $column FROM ".$prefix."y$info_hash LIMIT $rand1, ".((int) ($GLOBALS["maxpeers"]/2)). ") UNION (SELECT $column FROM ".$prefix."y$info_hash LIMIT $rand2, ".((int) ($GLOBALS["maxpeers"]/2)). ")";
 	} else $query = "SELECT $column FROM ".$prefix."y$info_hash ORDER BY RAND() LIMIT ".$GLOBALS["maxpeers"];
 
 
@@ -466,14 +504,14 @@ function sendRandomPeers($info_hash)
 		echo "12:min intervali".$GLOBALS["min_interval"]."e";
 	echo "5:peers";
 
-	$result = mysql_query($query);
+	$result = $db->query($query);
 	if ($column == "compact") {
-		echo (mysql_num_rows($result) * 6) . ":";
-		while ($row = mysql_fetch_row($result))
+		echo ($db->num_rows($result) * 6) . ":";
+		while ($row = $db->fetch_row($result))
 			echo str_pad($row[0], 6, chr(32));
 	} else {
 		echo "l";
-		while ($row = mysql_fetch_row($result))
+		while ($row = $db->fetch_row($result))
 			echo "d".$row[0]."e";
 		echo "e";
 	}
@@ -493,18 +531,18 @@ function sendRandomPeers($info_hash)
  */
 function loadLostPeers($hash, $timeout)
 {
-	global $prefix;
+	global $db, $prefix;
 
-	$results = mysql_query("SELECT peer_id,bytes,ip,port,status,lastupdate,sequence from ".$prefix."x$hash where lastupdate < (UNIX_TIMESTAMP() - 2 * $timeout)");
+	$results = $db->query("SELECT peer_id,bytes,ip,port,status,lastupdate,sequence from ".$prefix."x$hash where lastupdate < (UNIX_TIMESTAMP() - 2 * $timeout)");
 	$peerno = 0;
 	if (!$results)
 		return false;
 
-	while ($return[] = mysql_fetch_assoc($results))
+	while ($return[] = $db->fetch_array($results))
 		$peerno++;
 	array_pop($return);
 	$return["size"] = $peerno;
-	mysql_free_result($results);
+	$db->free($results);
 	return $return;
 }
 
@@ -517,7 +555,7 @@ function loadLostPeers($hash, $timeout)
  */
 function trashCollector($hash, $timeout)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	if (isset($GLOBALS["trackerid"]))
 		unset($GLOBALS["trackerid"]);
@@ -525,8 +563,8 @@ function trashCollector($hash, $timeout)
 	if (!Lock($hash))
 		return;
 
-	$results = mysql_query("SELECT lastcycle FROM ".$prefix."summary WHERE info_hash='$hash'");
-	$lastcheck = (mysql_fetch_row($results));
+	$results = $db->query("SELECT lastcycle FROM ".$prefix."summary WHERE info_hash='$hash'");
+	$lastcheck = ($db->fetch_row($results));
 
 	// Check once every re-announce cycle
 	if (($lastcheck[0] + $timeout) < time()) {
@@ -548,9 +586,11 @@ function trashCollector($hash, $timeout)
  */
 function Lock($hash, $time = 0)
 {
-	$results = mysql_query("SELECT GET_LOCK('$hash', $time)");
-	$string = mysql_fetch_row($results);
-	if (strcmp($string[0], "1") == 0)
+	global $db;
+
+	$results = $db->query("SELECT GET_LOCK('$hash', $time)");
+	$string = $db->fetch_row($results);
+	if ($string && $string[0] == 1)
 		return true;
 	return false;
 }
@@ -684,22 +724,22 @@ function evilReject($ip, $peer_id, $port)
  */
 function runSpeed($info_hash, $delta)
 {
-	global $prefix;
+	global $db, $prefix;
 
 	//stick in our latest data before we calc it out
 	quickQuery("INSERT IGNORE INTO ".$prefix."timestamps (info_hash, bytes, delta, sequence) SELECT '$info_hash' AS info_hash, dlbytes, UNIX_TIMESTAMP() - lastSpeedCycle, NULL FROM ".$prefix."summary WHERE info_hash=\"$info_hash\"");
 
 	// mysql blows sometimes so we have to read the data into php before updating it
-	$results = mysql_query('SELECT (MAX(bytes)-MIN(bytes))/SUM(delta), COUNT(*), MIN(sequence) FROM '.$prefix.'timestamps WHERE info_hash="'.$info_hash.'"');
-	$data = mysql_fetch_row($results);
+	$results = $db->query('SELECT (MAX(bytes)-MIN(bytes))/SUM(delta), COUNT(*), MIN(sequence) FROM '.$prefix.'timestamps WHERE info_hash="'.$info_hash.'"');
+	$data = $db->fetch_row($results);
 
-	$results2 = mysql_query('SELECT '.$prefix.'summary.leechers FROM '.$prefix.'summary WHERE info_hash="'.$info_hash.'"');
-	$data2 = mysql_fetch_row($results2);
-	if ($data2[0] == 0) //if no leechers, speed is zero
+	$results2 = $db->query('SELECT '.$prefix.'summary.leechers FROM '.$prefix.'summary WHERE info_hash="'.$info_hash.'"');
+	$data2 = $db->fetch_row($results2);
+	if (empty($data2[0]) || $data[0] === null) //if no leechers, speed is zero
 		$data[0] = 0;
 
-	$results3 = mysql_query("SELECT MIN(d1.bytes), MAX(d1.bytes) FROM (SELECT bytes FROM ".$prefix."timestamps WHERE info_hash='".$info_hash."' ORDER BY sequence DESC LIMIT 5) AS d1");
-	$data3 = mysql_fetch_row($results3);
+	$results3 = $db->query("SELECT MIN(d1.bytes), MAX(d1.bytes) FROM (SELECT bytes FROM ".$prefix."timestamps WHERE info_hash='".$info_hash."' ORDER BY sequence DESC LIMIT 5) AS d1");
+	$data3 = $db->fetch_row($results3);
 	//if the last 5 updates from clients show the same bytes, it's probably stalled, set speed to zero
 	if ($data3[0] == $data3[1])
 		$data[0] = 0;
@@ -709,7 +749,7 @@ function runSpeed($info_hash, $delta)
 
 	// if we have more than 20 drop the rest
 	//if ($data[1] == 21)
-		//quickQuery("DELETE FROM timestamps WHERE info_hash=\"$info_hash\" AND sequence=${data[2]}");
+		//quickQuery("DELETE FROM timestamps WHERE info_hash=\"$info_hash\" AND sequence={$data[2]}");
 	if ($data[1] > 21)
 		// This query requires MySQL 4.0.x, but should rarely be used.
 		quickQuery('DELETE FROM '.$prefix.'timestamps WHERE info_hash="'.$info_hash.'" ORDER BY sequence LIMIT '.($data['1'] - 20));
@@ -747,6 +787,7 @@ function summaryAdd($column, $value, $abs = false)
  */
 function bytesToString($total_size)
 {
+	$total_size = (float) $total_size;
 	if ($total_size < 1024) //dealing with bytes
 		return $total_size . " bytes";
 	elseif ($total_size < 1048576) //dealing with kilobytes
@@ -782,9 +823,8 @@ defined('MHASH_SHA1')) {
  */
 function clean($input)
 {
-	if (get_magic_quotes_gpc())
-		return stripslashes($input);
-	return $input;
+	// Magic quotes no more exist since PHP 5.4
+	return (string) $input;
 }
 
 /**
@@ -795,7 +835,6 @@ function clean($input)
  */
 function addquotes($input)
 {
-	if (!get_magic_quotes_gpc())
-		return addslashes($input);
-	return $input;
+	// Magic quotes no more exist since PHP 5.4
+	return addslashes((string) $input);
 }
