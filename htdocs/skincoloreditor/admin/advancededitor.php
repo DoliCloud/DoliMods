@@ -21,8 +21,6 @@
  *      \brief      Page to setup module SkicolorEditor
  */
 
-define('NOCSRFCHECK', 1);
-
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -53,8 +51,8 @@ $langs->load("other");
 $langs->load("skincoloreditor@skincoloreditor");
 
 $def = array();
-$action=GETPOST("action");
-$actionsave=GETPOST("save");
+$action=GETPOST('action', 'aZ09');
+$actionsave=GETPOST('save', 'alphanohtml');
 
 
 
@@ -69,15 +67,18 @@ if (preg_match('/^set/', $action)) {
 }
 
 if ($action == 'set') {
-	$name = GETPOST("name");
-	$value = GETPOST("value");
-	$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
+	$name = GETPOST('name', 'aZ09');
+	$value = GETPOST('value', 'aZ09');
+	// Only the personalization activation flag can be modified with this action
+	if ($name == 'THEME_ELDY_ENABLE_PERSONALIZED' && in_array($value, array('0', '1'))) {
+		$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
 
-	if (! $res > 0) $error++;
-	if (! $error) {
-		$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
-	} else {
-		$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
+		if (! $res > 0) $error++;
+		if (! $error) {
+			$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
+		} else {
+			$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
+		}
 	}
 }
 
@@ -102,11 +103,11 @@ print '<br>';
 print $langs->trans("ActivateColorPersonalizing").': &nbsp; ';
 $name='THEME_ELDY_ENABLE_PERSONALIZED';
 if (empty($conf->global->$name)) {
-	print '<a href="'.$_SERVER["PHP_SELF"].'?action=set&amp;name='.$name.'&amp;value=1">';
+	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=1&amp;token='.newToken().'">';
 	print img_picto($langs->trans("Disabled"), 'switch_off');
 	print '</a>';
 } else {
-	print '<a href="'.$_SERVER["PHP_SELF"].'?action=set&amp;name='.$name.'&amp;value=0">';
+	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=0&amp;token='.newToken().'">';
 	print img_picto($langs->trans("Enabled"), 'switch_on');
 	print '</a>';
 }

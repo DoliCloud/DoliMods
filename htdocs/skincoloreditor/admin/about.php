@@ -22,8 +22,6 @@
  *      \brief      Page about
  */
 
-define('NOCSRFCHECK', 1);
-
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -72,7 +70,7 @@ $head[$h][1] = $langs->trans("Setup");
 $head[$h][2] = 'tabsetup';
 $h++;
 
-$head[$h][0] = $_SERVER["PHP_SELF"];
+$head[$h][0] = dol_escape_htmltag($_SERVER["PHP_SELF"]);
 $head[$h][1] = $langs->trans("About");
 $head[$h][2] = 'tababout';
 $h++;

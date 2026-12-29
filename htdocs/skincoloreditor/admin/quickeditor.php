@@ -21,8 +21,6 @@
  *      \brief      Page to setup module SkincolorEditor
  */
 
-define('NOCSRFCHECK', 1);
-
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -54,8 +52,8 @@ $langs->load("other");
 $langs->load("skincoloreditor@skincoloreditor");
 
 $def = array();
-$action=GETPOST("action");
-$actionsave=GETPOST("save");
+$action=GETPOST('action', 'aZ09');
+$actionsave=GETPOST('save', 'alphanohtml');
 
 
 
@@ -70,22 +68,26 @@ if (preg_match('/^set/', $action)) {
 }
 
 if ($action == 'set') {
-	$name = GETPOST("name");
-	$value = GETPOST("value");
-	$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
+	$name = GETPOST('name', 'aZ09');
+	$value = GETPOST('value', 'aZ09');
+	// Only the personalization activation flag can be modified with this action
+	if ($name == 'THEME_ELDY_ENABLE_PERSONALIZED' && in_array($value, array('0', '1'))) {
+		$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
 
-	if (! $res > 0) $error++;
-	if (! $error) {
-		setEventMessage($langs->trans("SetupSaved"));
-	} else {
-		setEventMessage($langs->trans("Error"), 'errors');
+		if (! $res > 0) $error++;
+		if (! $error) {
+			setEventMessage($langs->trans("SetupSaved"));
+		} else {
+			setEventMessage($langs->trans("Error"), 'errors');
+		}
 	}
 }
 
 if ($action == 'setcolor') {
 	//$res = dolibarr_set_const($db, 'THEME_ELDY_RGB', GETPOST('THEME_ELDY_RGB'),'chaine',0,'',$conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_FONT_SIZE1', GETPOST('THEME_ELDY_FONT_SIZE1'), 'chaine', 0, '', $conf->entity);
-	$res = dolibarr_set_const($db, 'THEME_ELDY_USE_HOVER', GETPOST('THEME_ELDY_USE_HOVER'), 'chaine', 0, '', $conf->entity);
+	// Font size must be numeric and colors normalized into 'r,g,b' to avoid any CSS injection
+	$res = dolibarr_set_const($db, 'THEME_ELDY_FONT_SIZE1', GETPOST('THEME_ELDY_FONT_SIZE1', 'int'), 'chaine', 0, '', $conf->entity);
+	$res = dolibarr_set_const($db, 'THEME_ELDY_USE_HOVER', join(',', colorStringToArray(GETPOST('THEME_ELDY_USE_HOVER', 'alphanohtml'), array())), 'chaine', 0, '', $conf->entity);
 
 	$res = dolibarr_set_const($db, 'THEME_ELDY_TOPMENU_BACK1', join(',', colorStringToArray(GETPOST('THEME_ELDY_TOPMENU_BACK1'), array())), 'chaine', 0, '', $conf->entity);
 	$res = dolibarr_set_const($db, 'THEME_ELDY_VERMENU_BACK1', join(',', colorStringToArray(GETPOST('THEME_ELDY_VERMENU_BACK1'), array())), 'chaine', 0, '', $conf->entity);
@@ -124,7 +126,8 @@ print $langs->trans("SkinColorEditorDesc").'<br>';
 print '<br>';
 
 
-print '<form name="formcolor" method="POST" action="'.$_SERVER["PHP_SELF"].'">';
+print '<form name="formcolor" method="POST" action="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'">';
+print '<input type="hidden" name="token" value="'.newToken().'">';
 print '<input type="hidden" name="action" value="setcolor">';
 
 
@@ -149,11 +152,11 @@ print '<br>';
 print $langs->trans("ActivateColorPersonalizing").': &nbsp; ';
 $name='THEME_ELDY_ENABLE_PERSONALIZED';
 if (empty($conf->global->$name)) {
-	print '<a href="'.$_SERVER["PHP_SELF"].'?action=set&amp;name='.$name.'&amp;value=1">';
+	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=1&amp;token='.newToken().'">';
 	print img_picto($langs->trans("Disabled"), 'switch_off');
 	print '</a>';
 } else {
-	print '<a href="'.$_SERVER["PHP_SELF"].'?action=set&amp;name='.$name.'&amp;value=0">';
+	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=0&amp;token='.newToken().'">';
 	print img_picto($langs->trans("Enabled"), 'switch_on');
 	print '</a>';
 }
@@ -190,7 +193,7 @@ if (! empty($conf->global->THEME_ELDY_ENABLE_PERSONALIZED)) {
 	//print $formother->selectColor($defcolor,'THEME_ELDY_RGB','formcolor',1).'<br><br>';
 
 	// Font size
-	print $langs->trans("FontSize").': <input type="text" class="flat" name="THEME_ELDY_FONT_SIZE1" size="4" value="' . getDolGlobalString('THEME_ELDY_FONT_SIZE1').'"><br>';
+	print $langs->trans("FontSize").': <input type="text" class="flat" name="THEME_ELDY_FONT_SIZE1" size="4" value="' . dol_escape_htmltag(getDolGlobalString('THEME_ELDY_FONT_SIZE1')).'"><br>';
 	print '<br>';
 
 	if (versioncompare(versiondolibarrarray(), array(3,8,-3)) >= 0) {

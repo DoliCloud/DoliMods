@@ -21,8 +21,6 @@
  *      \brief      Page to setup SkincolorEditor for user
  */
 
-define('NOCSRFCHECK', 1);
-
 // Load Dolibarr environment
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
@@ -56,26 +54,30 @@ $langs->load("skincoloreditor@skincoloreditor");
 
 $id = GETPOST('id', 'int');
 
-// Security check
-$socid=0;
-if ($user->societe_id > 0) $socid = $user->societe_id;
-$feature2 = (($socid && $user->rights->user->self->creer)?'':'user');
-if ($user->id == $id) $feature2=''; // A user can always read its own card
-$result = restrictedArea($user, 'user', $id, 'user&user', $feature2);
+// Security check - Read access is checked here (a user can always read its own card).
+// Write access is checked explicitly in the Actions section because restrictedArea()
+// only checks write permission for a list of actions that does not include 'setcolor'.
+$result = restrictedArea($user, 'user', $id, 'user&user', 'user');
 
 $object = new User($db);
 $object->fetch($id, '', '', 1);
 $object->getrights();
 
 $def = array();
-$action=GETPOST("action");
-$actionsave=GETPOST("save");
+$action=GETPOST('action', 'aZ09');
+$actionsave=GETPOST('save', 'alphanohtml');
 
 
 
 /*
  * Actions
  */
+
+// Check write permission on the target user card for actions that modify its parameters.
+// restrictedArea() only checks write permission for a list of actions that does not include 'setcolor'.
+if (preg_match('/^set/', $action) && (empty($object->id) || ($user->id != $object->id && !$user->hasRight('user', 'user', 'creer')))) {
+	accessforbidden();
+}
 
 if (preg_match('/^set/', $action)) {
 	// This is to force to add a new param after css urls to force new file loading
@@ -84,16 +86,19 @@ if (preg_match('/^set/', $action)) {
 }
 
 if ($action == 'set') {
-	$name = GETPOST("name");
-	$value = GETPOST("value");
-	$tab[$name]=$value;
-	$res = dol_set_user_param($db, $conf, $object, $tab);
+	$name = GETPOST('name', 'aZ09');
+	$value = GETPOST('value', 'aZ09');
+	// Only the personalization activation flag can be modified with this action
+	if ($name == 'THEME_ELDY_ENABLE_PERSONALIZED' && in_array($value, array('0', '1'))) {
+		$tab[$name]=$value;
+		$res = dol_set_user_param($db, $conf, $object, $tab);
 
-	if (! $res > 0) $error++;
-	if (! $error) {
-		$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
-	} else {
-		$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
+		if (! $res > 0) $error++;
+		if (! $error) {
+			$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
+		} else {
+			$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
+		}
 	}
 }
 
@@ -109,9 +114,16 @@ if ($action == 'setcolor') {
 	$tab['THEME_ELDY_LINEIMPAIR1']=GETPOST('THEME_ELDY_LINEIMPAIR1','alpha');
 	$tab['THEME_ELDY_LINEPAIR1']=GETPOST('THEME_ELDY_LINEPAIR1','alpha');*/
 
-	$listofkey=array('THEME_ELDY_FONT_SIZE1','THEME_ELDY_USE_HOVER','THEME_ELDY_BACKBODY','THEME_ELDY_BACKTABCARD1','THEME_ELDY_BACKTABCARD2','THEME_ELDY_TOPMENU_BACK1','THEME_ELDY_VERMENU_BACK1','THEME_ELDY_BACKTITLE1','THEME_ELDY_LINEIMPAIR1','THEME_ELDY_LINEPAIR1');
+	$listofkey=array('THEME_ELDY_USE_HOVER','THEME_ELDY_BACKBODY','THEME_ELDY_BACKTABCARD1','THEME_ELDY_BACKTABCARD2','THEME_ELDY_TOPMENU_BACK1','THEME_ELDY_VERMENU_BACK1','THEME_ELDY_BACKTITLE1','THEME_ELDY_LINEIMPAIR1','THEME_ELDY_LINEPAIR1');
 	foreach ($listofkey as $key) {
-		if (isset($_POST[$key])) $tab[$key]=GETPOST($key, 'alpha');
+		if (GETPOSTISSET($key)) {
+			// Colors are normalized into 'r,g,b' to avoid any CSS injection
+			$tab[$key]=join(',', colorStringToArray(GETPOST($key, 'alphanohtml'), array()));
+		}
+	}
+	if (GETPOSTISSET('THEME_ELDY_FONT_SIZE1')) {
+		// Font size must be numeric to avoid any CSS injection
+		$tab['THEME_ELDY_FONT_SIZE1']=GETPOST('THEME_ELDY_FONT_SIZE1', 'int');
 	}
 
 	$res = dol_set_user_param($db, $conf, $object, $tab);
@@ -155,7 +167,7 @@ print $langs->trans("ActivateColorPersonalizingUser").': &nbsp; ';
 $name='THEME_ELDY_ENABLE_PERSONALIZED';
 if (empty($object->conf->$name)) {
 	if (empty($dolibarr_main_demo)) {
-		print '<a href="'.$_SERVER["PHP_SELF"].'?action=set&amp;name='.$name.'&amp;value=1&amp;id='.$object->id.'">';
+		print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=1&amp;id='.$object->id.'&amp;token='.newToken().'">';
 		print img_picto($langs->trans("Disabled"), 'switch_off');
 		print '</a>';
 	} else {
@@ -164,7 +176,7 @@ if (empty($object->conf->$name)) {
 		print '</a>';
 	}
 } else {
-	print '<a href="'.$_SERVER["PHP_SELF"].'?action=set&amp;name='.$name.'&amp;value=0&amp;id='.$object->id.'">';
+	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=0&amp;id='.$object->id.'&amp;token='.newToken().'">';
 	print img_picto($langs->trans("Enabled"), 'switch_on');
 	print '</a>';
 }
@@ -178,9 +190,10 @@ dol_htmloutput_mesg($mesg);
 
 
 if (! empty($object->conf->THEME_ELDY_ENABLE_PERSONALIZED)) {
-	print '<form name="formcolor" method="POST" action="'.$_SERVER["PHP_SELF"].'">';
+	print '<form name="formcolor" method="POST" action="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'">';
+	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="setcolor">';
-	print '<input type="hidden" name="id" value="'.$object->id.'">';
+	print '<input type="hidden" name="id" value="'.((int) $object->id).'">';
 
 	dol_fiche_head();
 
@@ -191,7 +204,7 @@ if (! empty($object->conf->THEME_ELDY_ENABLE_PERSONALIZED)) {
 	//$defvalue=$conf->global->THEME_ELDY_FONT_SIZE1;
 	//if (isset($object->conf->THEME_ELDY_FONT_SIZE1))
 	$defvalue=$object->conf->THEME_ELDY_FONT_SIZE1;
-	print $langs->trans("FontSize").': <input type="text" class="flat" name="THEME_ELDY_FONT_SIZE1" size="4" value="'.$defvalue.'"><br>';
+	print $langs->trans("FontSize").': <input type="text" class="flat" name="THEME_ELDY_FONT_SIZE1" size="4" value="'.dol_escape_htmltag((string) $defvalue).'"><br>';
 	print '<br>';
 
 	if (versioncompare(versiondolibarrarray(), array(3,8,-3)) >= 0) {
