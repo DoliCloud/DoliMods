@@ -8,6 +8,9 @@
 ; @version   SVN: $Id: phpsysinfo.ini.new 705 2012-11-11 00:33:29Z namiltd $
 ; @link      http://phpsysinfo.github.io/phpsysinfo
 
+; Dolibarr: this file can be read from the web if the web server ignores the .htaccess file (AllowOverride None).
+; Do not store any password here without denying access to *.ini files in the setup of the web server.
+
 [main]
 ; ********************************
 ;        MAIN PARAMETERS

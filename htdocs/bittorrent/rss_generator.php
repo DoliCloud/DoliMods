@@ -1,5 +1,7 @@
 <?php
 
+if (!defined('DOL_DOCUMENT_ROOT')) die("This file must be included by another page");
+
 require_once "funcsv2.php";
 
 //This script runs whenever:
@@ -9,13 +11,12 @@ require_once "funcsv2.php";
 //This is to ensure that the correct rss.xml file is available and generated
 
 //connect to database
-$db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Cannot connect to database. Check your username and password in the config file.</p>");
-mysql_select_db($database) or die(errorMessage() . "Error selecting database.</p>");
+// The database connection used is $db, already opened by Dolibarr
 $query = "SELECT filename,url,size,pubDate FROM ".$prefix."namemap";
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
 
 //if there are no entries in database or RSS feed is disabled in config.php file, delete rss.xml file
-if (mysql_num_rows($results) == 0 || $enablerss == false) {
+if ($db->num_rows($results) == 0 || $enablerss == false) {
 	if (file_exists(DOL_DATA_ROOT."/bittorrent/rss/rss.xml")) //make sure file exists before trying to delete
 		unlink(DOL_DATA_ROOT."/bittorrent/rss/rss.xml") or die("Can't delete rss.xml file using unlink().  Are you running the server under Windows?");
 } else //otherwise, generate new rss.xml file
@@ -26,7 +27,16 @@ if (mysql_num_rows($results) == 0 || $enablerss == false) {
 	. "</link>\n<description>" . clean($rss_description)
 	. "</description>\n<lastBuildDate>" . date('D, j M Y h:i:s') . " " . $timezone . "</lastBuildDate>\n";
 
-	while ($row = mysql_fetch_row($results)) {
+	$middle_text = "";
+	while ($row = $db->fetch_row($results)) {
+		// Names and dates may contain chars reserved in XML
+		$row[0] = (string) $row[0];
+		$torrentfile = DOL_DATA_ROOT."/bittorrent/torrents/" . $row[0] . ".torrent";
+		$torrentlength = file_exists($torrentfile) ? filesize($torrentfile) : 0;
+		foreach (array(0, 1, 3) as $j) {
+			$row[$j] = htmlspecialchars((string) $row[$j], ENT_QUOTES, "UTF-8", false);
+		}
+
 		//figure out full torrent URL
 		$url = $website_url;
 		$url = str_replace("newtorrents.php", "", $url);
@@ -44,7 +54,7 @@ if (mysql_num_rows($results) == 0 || $enablerss == false) {
 		. " " . $timezone . "</pubDate>\n<guid>" . $url
 		. "</guid>\n<link>" . $url
 		. "</link>\n<enclosure url=\"" . $url
-		. "\" length=\"" . filesize(DOL_DATA_ROOT."/bittorrent/torrents/" . $row[0] . ".torrent")
+		. "\" length=\"" . $torrentlength
 		. "\" type=\"application/x-bittorrent\" />\n</item>\n";
 	}
 

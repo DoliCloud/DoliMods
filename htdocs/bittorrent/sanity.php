@@ -19,8 +19,7 @@ error_reporting(E_ALL);
 $summaryupdate = array();
 
 // Non-persistent: we lock tables!
-$db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - ".mysql_error() . "</p>");
-mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - ".mysql_error() . "</p>");
+// The database connection used is $db, already opened by Dolibarr
 
 if (isset($_GET["nolock"]))
 	$locking = false;
@@ -43,30 +42,34 @@ if ($locking)
 </tr>
 <?php
 
-$results = mysql_query("SELECT ".$prefix."summary.info_hash, seeds, leechers, dlbytes, ".$prefix."namemap.filename FROM ".$prefix."summary LEFT JOIN ".$prefix."namemap ON ".$prefix."summary.info_hash = ".$prefix."namemap.info_hash");
+$results = $db->query("SELECT ".$prefix."summary.info_hash, seeds, leechers, dlbytes, ".$prefix."namemap.filename FROM ".$prefix."summary LEFT JOIN ".$prefix."namemap ON ".$prefix."summary.info_hash = ".$prefix."namemap.info_hash");
 
 $i = 0;
 
-while ($row = mysql_fetch_row($results)) {
+while ($row = $db->fetch_row($results)) {
 	$writeout = "row" . $i % 2;
 	list($hash, $seeders, $leechers, $bytes, $filename) = $row;
 	if ($locking) {
 		//peercaching ALWAYS on
 		quickQuery("LOCK TABLES ".$prefix."x$hash WRITE, ".$prefix."y$hash WRITE, ".$prefix."summary WRITE");
 	}
-	$results2 = mysql_query("SELECT status, COUNT(status) from ".$prefix."x$hash GROUP BY status");
+	// Cache tables created before version for PHP 7 can't store binary data with an utf8 connection
+	quickQuery("ALTER TABLE ".$prefix."y$hash MODIFY with_peerid varbinary(101) NOT NULL default '', MODIFY compact binary(6) NOT NULL default ''");
+	$results2 = $db->query("SELECT status, COUNT(status) from ".$prefix."x$hash GROUP BY status");
 	echo "<tr class=\"$writeout\"><td>";
 	if (!is_null($filename))
 		echo $filename;
 	else echo $hash;
 	echo "</td>";
 	if (!$results2) {
-		echo "<td colspan=\"4\">Unable to process: ".mysql_error()."</td></tr>";
+		echo "<td colspan=\"4\">Unable to process: ".$db->lasterror()."</td></tr>";
+		if ($locking)
+			quickQuery("UNLOCK TABLES");
 		continue;
 	}
 
 	$counts = array();
-	while ($row = mysql_fetch_row($results2))
+	while ($row = $db->fetch_row($results2))
 		$counts[$row[0]] = $row[1];
 	if (!isset($counts["leecher"]))
 		$counts["leecher"] = 0;
@@ -96,34 +99,31 @@ while ($row = mysql_fetch_row($results)) {
 	myTrashCollector($hash, $report_interval, time(), $writeout);
 	echo "<td class=\"center\">";
 
-	$result = mysql_query("SELECT ".$prefix."x$hash.sequence FROM ".$prefix."x$hash LEFT JOIN ".$prefix."y$hash ON ".$prefix."x$hash.sequence = ".$prefix."y$hash.sequence WHERE ".$prefix."y$hash.sequence IS NULL") or die(errorMessage() . "" . mysql_error() . "</p>");
-	if (mysql_num_rows($result) > 0) {
-		echo "Added ", mysql_num_rows($result);
+	$result = $db->query("SELECT ".$prefix."x$hash.sequence FROM ".$prefix."x$hash LEFT JOIN ".$prefix."y$hash ON ".$prefix."x$hash.sequence = ".$prefix."y$hash.sequence WHERE ".$prefix."y$hash.sequence IS NULL") or die(errorMessage() . "" . $db->lasterror() . "</p>");
+	if ($db->num_rows($result) > 0) {
+		echo "Added ", $db->num_rows($result);
 		$row = array();
 
-		while ($data = mysql_fetch_row($result))
-				$row[] = "sequence=\"${data[0]}\"";
+		while ($data = $db->fetch_row($result))
+				$row[] = "sequence=\"{$data[0]}\"";
 		$where = implode(" OR ", $row);
-		$query = mysql_query("SELECT * FROM ".$prefix."x$hash WHERE $where");
+		$query = $db->query("SELECT * FROM ".$prefix."x$hash WHERE $where");
 
-		while ($row = mysql_fetch_assoc($query)) {
-			$compact = mysql_escape_string(pack('Nn', ip2long($row["ip"]), $row["port"]));
-				$peerid = mysql_escape_string('2:ip' . strlen($row["ip"]) . ':' . $row["ip"] . '7:peer id20:' . bt_hex2bin($row["peer_id"]) . "4:porti{$row["port"]}e");
-			$no_peerid = mysql_escape_string('2:ip' . strlen($row["ip"]) . ':' . $row["ip"] . "4:porti{$row["port"]}e");
-			mysql_query("INSERT INTO ".$prefix."y$hash SET sequence=\"{$row["sequence"]}\", compact=\"$compact\", with_peerid=\"$peerid\", without_peerid=\"$no_peerid\"");
+		while ($row = $db->fetch_array($query)) {
+			addPeerCache($hash, $row["sequence"], $row["ip"], $row["port"], $row["peer_id"]);
 		}
 	} else echo "Added none";
 
-	$result = mysql_query("SELECT ".$prefix."y$hash.sequence FROM ".$prefix."y$hash LEFT JOIN ".$prefix."x$hash ON ".$prefix."y$hash.sequence = ".$prefix."x$hash.sequence WHERE ".$prefix."x$hash.sequence IS NULL");
-	if (mysql_num_rows($result) > 0) {
-		echo ", Deleted ",mysql_num_rows($result);
+	$result = $db->query("SELECT ".$prefix."y$hash.sequence FROM ".$prefix."y$hash LEFT JOIN ".$prefix."x$hash ON ".$prefix."y$hash.sequence = ".$prefix."x$hash.sequence WHERE ".$prefix."x$hash.sequence IS NULL");
+	if ($db->num_rows($result) > 0) {
+		echo ", Deleted ",$db->num_rows($result);
 
 		$row = array();
 
-		while ($data = mysql_fetch_row($result))
-			$row[] = "sequence=\"${data[0]}\"";
+		while ($data = $db->fetch_row($result))
+			$row[] = "sequence=\"{$data[0]}\"";
 		$where = implode(" OR ", $row);
-		$query = mysql_query("DELETE FROM ".$prefix."y$hash WHERE $where");
+		$query = $db->query("DELETE FROM ".$prefix."y$hash WHERE $where");
 	} else echo ", Deleted none";
 
 	echo "</td>";
@@ -146,10 +146,13 @@ while ($row = mysql_fetch_row($results)) {
 		foreach ($summaryupdate as $column => $value) {
 			$stuff .= ', '.$column. ($value[1] ? "=" : "=$column+") . $value[0];
 		}
-		mysql_query("UPDATE ".$prefix."summary SET ".substr($stuff, 1)." WHERE info_hash=\"$hash\"");
+		$db->query("UPDATE ".$prefix."summary SET ".substr($stuff, 1)." WHERE info_hash=\"$hash\"");
 		$summaryupdate = array();
 	}
 }
+// The connection is shared with Dolibarr, so never let tables locked (case of no torrent)
+if ($locking)
+	quickQuery("UNLOCK TABLES");
 
 /**
  * Remove lost peers of a torrent and update its last cycle

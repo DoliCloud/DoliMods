@@ -13,6 +13,7 @@ print_fiche_titre("View config file");
 ?>
 
 <form action="<?php echo $_SERVER["PHP_SELF"];?>" method="POST">
+<input type="hidden" name="token" value="<?php echo newToken(); ?>">
 <input type="hidden" name="saveconfig" value="1">
 This page allows you to view the BitTorrent "bittorrent/config.php" settings.
 This file stores all secondary settings for your tracker.<br>
@@ -23,8 +24,8 @@ You can change this values by editing this files manually.<br>
 //open up config file
 $fr = fopen("config.php", "r") or die(errorMessage() . "Error: couldn't read config.php!</p>");
 $temp = fgets($fr);
-$temp = fgets($fr);
-$temp = fgets($fr);
+while ($temp !== false && substr($temp, 0, 8) != '$GLOBALS')
+	$temp = fgets($fr);
 $temp = substr($temp, strpos($temp, "=")+2, -2);
 ?>
 <tr><td>Tell if scraping by clients is enabled. Generally it is safe to leave this on unless

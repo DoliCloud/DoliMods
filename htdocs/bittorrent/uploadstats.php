@@ -16,22 +16,19 @@ print_fiche_titre('Upload statistics');
 This may be wildly inaccurate because when torrents are deleted, the bittorrent traffic is removed yet the HTTP traffic stays the same.<br>
 
 <?php
-if ($GLOBALS["persist"])
-	$db = mysql_pconnect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-else $db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - " . mysql_error() . "</p>");
+// The database connection used is $db, already opened by Dolibarr
 
 $query = "SELECT SUM(".$prefix."summary.dlbytes) FROM ".$prefix."summary";
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
-$data = mysql_fetch_row($results);
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
+$data = $db->fetch_row($results);
 if ($data[0] == null)
 	$btuploaded = 0;
 else $btuploaded = $data[0];
 
 $query = "SELECT total_uploaded FROM ".$prefix."speedlimit";
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
-$data = mysql_fetch_row($results);
-$httpuploaded = $data[0];
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
+$data = $db->fetch_row($results);
+$httpuploaded = $data ? $data[0] : 0;
 ?>
 <br>
 <center>

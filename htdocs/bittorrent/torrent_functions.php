@@ -1,5 +1,11 @@
 <?php
 
+// When called directly, load Dolibarr environment and check that user is allowed
+if (!defined('DOL_DOCUMENT_ROOT')) {
+	include "./pre.inc.php";
+}
+
+require_once "funcsv2.php";
 require_once "BDecode.php";
 require_once "BEncode.php";
 
@@ -109,6 +115,31 @@ function cleaner($array)
 	return $newarray;
 }
 
+/**
+ * Escape recursively the keys and values of a decoded torrent, that is a content coming from outside, to be able to print them
+ *
+ * @param	mixed	$array	Array or value to escape
+ * @return	mixed			Escaped array or value
+ */
+function torrentescape($array)
+{
+	$search = array('&', '<', '>', '"', "'");
+	$replace = array('&amp;', '&lt;', '&gt;', '&quot;', '&#039;');
+	if (is_string($array)) {
+		return str_replace($search, $replace, $array);
+	}
+	if (!is_array($array)) {
+		return $array;
+	}
+	$newarray = array();
+	foreach ($array as $left => $right) {
+		// Binary keys (hash of /scrape answer) are kept, they are printed in hexadecimal
+		$newleft = (is_string($left) && preg_match('/^[\x20-\x7e]*$/', $left)) ? str_replace($search, $replace, $left) : $left;
+		$newarray[$newleft] = torrentescape($right);
+	}
+	return $newarray;
+}
+
 
 if (isset($_POST["output"])) {
 	if (!is_numeric($_POST["output"]))
@@ -123,7 +154,7 @@ else $output = -1;
 //used by index.php to show information on torrent
 if (isset($_POST["hash"])) {
 	if (!isset($status)) { //not coming from newtorrents page
-		include "./pre.inc.php";
+		//include "./pre.inc.php";		// Already loaded at top of file
 		require_once "funcsv2.php";
 
 		llxHeader();
@@ -133,22 +164,20 @@ if (isset($_POST["hash"])) {
 	//lookup file
 	require_once "funcsv2.php";
 	//connect to DB
-	if ($GLOBALS["persist"])
-		$db = mysql_pconnect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-	else $db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-	mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - " . mysql_error() . "</p>");
-	$query = "SELECT filename FROM ".$prefix."namemap WHERE info_hash = '" . $_POST["hash"] . "'";
-	$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
-	$data = mysql_fetch_row($results);
+	// The database connection used is $db, already opened by Dolibarr
+	$query = "SELECT filename FROM ".$prefix."namemap WHERE info_hash = '" . preg_replace('/[^0-9a-f]/i', '', $_POST["hash"]) . "'";
+	$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
+	$data = $db->fetch_row($results);
 	//find filename and set it
-	$_FILES["torrent"]["tmp_name"] = DOL_DATA_ROOT."/bittorrent/torrents/" . $data[0] . ".torrent";
+	$_FILES["torrent"]["tmp_name"] = DOL_DATA_ROOT."/bittorrent/torrents/" . ($data ? $data[0] : "") . ".torrent";
 	if (!isset($status))
-		echo "<h1>" . $data[0] . "</h1>";
+		echo "<h1>" . dol_escape_htmltag($data ? $data[0] : "") . "</h1>";
 }
 
 //main displaying and processing
 if (isset($_FILES["torrent"]) || isset($_POST["url"]) || isset($_GET["url"])) {
-	if (strlen($_FILES["torrent"]["tmp_name"]) > 0 && file_exists($_FILES["torrent"]["tmp_name"])) { //for DumpTorrentCGI.php, and index.php
+	if (!isset($filename)) $filename = "";	// Defined when called by newtorrents.php only
+	if (!empty($_FILES["torrent"]["tmp_name"]) && file_exists($_FILES["torrent"]["tmp_name"])) { //for DumpTorrentCGI.php, and index.php
 		$fd = fopen($_FILES["torrent"]["tmp_name"], "rb") or die(errorMessage() . "File upload error 1</p>");
 		if (!isset($_POST["hash"]))
 			is_uploaded_file($_FILES["torrent"]["tmp_name"]) or die(errorMessage() . "File upload error 2</p>");
@@ -219,6 +248,13 @@ if (isset($_FILES["torrent"]) || isset($_POST["url"]) || isset($_GET["url"])) {
 		else $output = 0;
 	}
 
+	// Escape content of torrent for output (except the binary data info/pieces that is never printed)
+	$arraynotescaped = $array;
+	$array = torrentescape($array);
+	if (isset($arraynotescaped["info"]["pieces"]) && is_array($arraynotescaped["info"])) {
+		$array["info"]["pieces"] = $arraynotescaped["info"]["pieces"];
+	}
+
 	// Output information.
 	if ($output == 0) {
 		classicoutput($array, $infohash);
@@ -247,7 +283,7 @@ if (isset($_FILES["torrent"]) || isset($_POST["url"]) || isset($_GET["url"])) {
 			else echo $array["creation date"];
 			echo "</td></tr>";
 		}
-		if ($array["info"]["private"] == 1)
+		if (isset($array["info"]["private"]) && $array["info"]["private"] == 1)
 			echo "<tr><td align=right>Private (No DHT Allowed)</td><td>=</td><td>yes</td></tr>\n";
 		else echo "<tr><td align=right>Private (No DHT Allowed)</td><td>=</td><td>no</td></tr>\n";
 
@@ -335,6 +371,7 @@ if (isset($_FILES["torrent"]) || isset($_POST["url"]) || isset($_GET["url"])) {
 	if ($output == 3) {
 		announceoutput($array);
 	}
+	$array = $arraynotescaped;
 
 	if (file_exists(DOL_DATA_ROOT."/bittorrent/torrents/" . $filename . ".torrent")) { //for newtorrents.php
 		echo "<a href=\"newtorrents.php\"><img src=\"images/add.png\" border=\"0\" class=\"icon\" alt=\"Add Torrent\" title=\"Add Torrent\" /></a><a href=\"newtorrents.php\">Add Another Torrent</a><br>\n";
@@ -381,13 +418,13 @@ if (isset($_FILES["torrent"]) || isset($_POST["url"]) || isset($_GET["url"])) {
 						for ($i=1; isset($info["files"][$fileno]["path"][$i]); $i++)
 							$filename .= "/".$info["files"][$fileno]["path"][$i];
 					} else $filename .= $info["files"][$fileno]["path"][0];
-					$filename = mysql_real_escape_string($filename);
-					mysql_query("INSERT INTO ".$prefix."webseedfiles (info_hash,filename,startpiece,endpiece,startpieceoffset,fileorder) values (\"$hash\", \"$filename\", $startpiece, $pieceno, $startoffset, $fileno)");
+					$filename = $db->escape($filename);
+					$db->query("INSERT INTO ".$prefix."webseedfiles (info_hash,filename,startpiece,endpiece,startpieceoffset,fileorder) values (\"$hash\", \"$filename\", $startpiece, $pieceno, $startoffset, $fileno)");
 					$fileno++;
 				}
 			} else {
 				// Single file
-				mysql_query("INSERT INTO ".$prefix."webseedfiles (info_hash,filename,startpiece,endpiece,startpieceoffset,fileorder) values (\"$hash\", \"".mysql_real_escape_string($fsbase)."\", 0, ". (strlen($array["info"]["pieces"])/20 - 1).", 0, 0)");
+				$db->query("INSERT INTO ".$prefix."webseedfiles (info_hash,filename,startpiece,endpiece,startpieceoffset,fileorder) values (\"$hash\", \"".$db->escape($fsbase)."\", 0, ". (strlen($array["info"]["pieces"])/20 - 1).", 0, 0)");
 			}
 		}
 

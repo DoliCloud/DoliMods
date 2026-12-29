@@ -11,7 +11,6 @@
  *		\version    $Id: pre.inc.php,v 1.4 2011/01/16 14:38:46 eldy Exp $
  */
 
-define('NOCSRFCHECK', 1);
 
 $res=0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)

@@ -14,6 +14,8 @@ if ($i > 0 && file_exists(substr($tmp, 0, ($i+1))."/master.inc.php")) $res=@incl
 if (! $res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i+1)))."/master.inc.php")) $res=@include dirname(substr($tmp, 0, ($i+1)))."/master.inc.php";
 // Try master.inc.php using relative path
 if (! $res && file_exists("../master.inc.php")) $res=@include "../master.inc.php";
+if (! $res && file_exists("../../master.inc.php")) $res=@include "../../master.inc.php";
+if (! $res) die("Include of master fails");
 
 require "tracker.php";
 exit;

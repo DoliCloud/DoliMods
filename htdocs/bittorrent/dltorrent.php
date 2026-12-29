@@ -9,13 +9,15 @@ if ($i > 0 && file_exists(substr($tmp, 0, ($i+1))."/master.inc.php")) $res=@incl
 if (! $res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i+1)))."/master.inc.php")) $res=@include dirname(substr($tmp, 0, ($i+1)))."/master.inc.php";
 // Try master.inc.php using relative path
 if (! $res && file_exists("../master.inc.php")) $res=@include "../master.inc.php";
+if (! $res && file_exists("../../master.inc.php")) $res=@include "../../master.inc.php";
+if (! $res) die("Include of master fails");
 
 require_once "config.php";
 
 
 //if hash isn't of length 40, don't even bother connecting to database
 if (empty($_GET['hash']) || !is_string($_GET['hash']) || !preg_match('/^[0-9a-f]{40}$/i', $_GET['hash'])) {
-	header("index.php");
+	header("Location: index.php");
 	exit();
 }
 
@@ -23,15 +25,12 @@ require_once "funcsv2.php"; //required for errorMessage()
 
 
 //connect to database and turn hash value into a filename
-if ($GLOBALS["persist"])
-	$db = mysql_pconnect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-else $db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - " . mysql_error() . "</p>");
+// The database connection used is $db, already opened by Dolibarr
 $query = "SELECT filename FROM ".$prefix."namemap WHERE info_hash = '" . $_GET['hash'] . "'";
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
-$row = mysql_fetch_row($results);
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
+$row = $db->fetch_row($results);
 
-if ($row[0] == null) {
+if (!$row || $row[0] == null) {
 	//hash doesn't exist in database, error out
 	header("Location: index.php");
 	exit();

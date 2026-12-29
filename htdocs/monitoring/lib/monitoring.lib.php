@@ -106,6 +106,22 @@ function getListOfProbes($active = 1, $forceprobeid = 0)
 
 
 /**
+ *  Return the HTML to show the url of a probe. A link is added for http and https urls only.
+ *
+ *	@param	string	$url		Url of probe
+ *	@param	int		$trunc		Max length of label (0 = no limit)
+ *  @return	string				HTML content
+ */
+function monitoring_print_url($url, $trunc = 0)
+{
+	$label = dol_escape_htmltag($trunc ? dol_trunc($url, $trunc, 'middle') : $url);
+	if (!preg_match('/^https?:\/\//i', (string) $url)) {
+		return $label;
+	}
+	return '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer">'.$label.'</a>';
+}
+
+/**
  *  Execute a probe
  *
  *	@param	array	$object		Array with property of object probe

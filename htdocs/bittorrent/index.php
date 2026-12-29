@@ -30,14 +30,11 @@ if (!isset($GLOBALS["countbytes"]))
 	$GLOBALS["countbytes"] = true;
 
 //display total stats as header on page
-if ($GLOBALS["persist"])
-	$db = mysql_pconnect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-else $db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - " . mysql_error() . "</p>");
+// The database connection used is $db, already opened by Dolibarr
 
 $query = "SELECT SUM(".$prefix."namemap.size), SUM(".$prefix."summary.seeds), SUM(".$prefix."summary.leechers), SUM(".$prefix."summary.finished), SUM(".$prefix."summary.dlbytes), SUM(".$prefix."summary.speed) FROM ".$prefix."summary LEFT JOIN ".$prefix."namemap ON ".$prefix."summary.info_hash = ".$prefix."namemap.info_hash";
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
-$data = mysql_fetch_row($results);
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
+$data = $db->fetch_row($results);
 
 
 if ($GLOBALS["title"] != "") $titre=$GLOBALS["title"];
@@ -97,6 +94,7 @@ if (file_exists("rss/rss.xml")) {
 <table width="100%">
 <tr>
 	<?php
+	if (isset($_GET["page_number"])) $_GET["page_number"] = max(1, (int) $_GET["page_number"]);
 	if (!isset($_GET["activeonly"]))
 		$scriptname = $scriptname . "activeonly=	yes&amp;";
 	if (isset($_GET["seededonly"]) && !isset($_GET["activeonly"])) {
@@ -132,10 +130,7 @@ if (file_exists("rss/rss.xml")) {
 </table>
 
 <?php
-if ($GLOBALS["persist"])
-	$db = mysql_pconnect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-else $db = mysql_connect($dbhost, $dbuser, $dbpass) or die(errorMessage() . "Tracker error: can't connect to database - " . mysql_error() . "</p>");
-mysql_select_db($database) or die(errorMessage() . "Tracker error: can't open database $database - " . mysql_error() . "</p>");
+// The database connection used is $db, already opened by Dolibarr
 
 if (isset($_GET["seededonly"]))
 	$where = " WHERE seeds > 0";
@@ -144,8 +139,9 @@ elseif (isset($_GET["activeonly"]))
 else $where = " ";
 
 $query = "SELECT COUNT(*) FROM ".$prefix."summary $where";
-$results = mysql_query($query);
-$res = mysql_result($results, 0, 0);
+$results = $db->query($query);
+$row = $db->fetch_row($results);
+$res = $row ? $row[0] : 0;
 
 if (isset($_GET["activeonly"]))
 	$scriptname = $scriptname . "activeonly=yes&";
@@ -197,10 +193,10 @@ else {
 	$query = "SELECT ".$prefix."summary.info_hash, ".$prefix."summary.seeds, ".$prefix."summary.leechers, format(".$prefix."summary.finished,0), ".$prefix."summary.dlbytes, ".$prefix."namemap.filename, ".$prefix."namemap.url, ".$prefix."namemap.size, ".$prefix."summary.speed FROM ".$prefix."summary LEFT JOIN ".$prefix."namemap ON ".$prefix."summary.info_hash = ".$prefix."namemap.info_hash $where ORDER BY ".$prefix."namemap.filename LIMIT $page_limit,10";
 }
 
-$results = mysql_query($query) or die(errorMessage() . "Can't do SQL query - " . mysql_error() . "</p>");
+$results = $db->query($query) or die(errorMessage() . "Can't do SQL query - " . $db->lasterror() . "</p>");
 $i = 0;
 
-while ($data = mysql_fetch_row($results)) {
+while ($data = $db->fetch_row($results)) {
 	// NULLs are such a pain at times. isset($nullvar) == false
 	if (is_null($data[5]))
 		$data[5] = $data[0];
@@ -218,11 +214,12 @@ while ($data = mysql_fetch_row($results)) {
 	echo "\t<td>";
 	echo "\t<table class=\"nopadding\" border=\"0\"><tr><td valign=\"top\" align=\"left\" width=\"10%\">\n";
 	echo "\t<form method='post' action='torrent_functions.php'>\n";
+	echo "\t<input type='hidden' name='token' value='".newToken()."'/>\n";
 	echo "\t<input type='hidden' name='hash' value='" . $data[0] . "'/>\n";
 	echo "\t<input type='submit' value='".$langs->trans("Infos")."'/></form>\n";
 	echo "\t</td><td valign=\"top\" align=\"left\">\n";
 	if (strlen($data[6]) > 0)
-		echo "<a href=\"${data[6]}\">${data[5]}</a> - ";
+		echo "<a href=\"{$data[6]}\">{$data[5]}</a> - ";
 	else echo $data[5] . " - ";
 
 
@@ -245,7 +242,7 @@ while ($data = mysql_fetch_row($results)) {
 		if ($j == 2) //add to total leechers
 			$total_leechers = $total_leechers + $data[2];
 		if ($j == 3) //add to completed downloads
-			$total_downloads = $total_downloads + $data[3];
+			$total_downloads = $total_downloads + (int) str_replace(",", "", $data[3]);	// Value was formatted by SQL
 	}
 
 	if ($GLOBALS["countbytes"]) {

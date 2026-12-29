@@ -91,13 +91,18 @@ $substitutionarrayfortest=array(
 );
 
 
+// A valid token is mandatory for these actions, even when called with a GET url
+if (in_array($action, array('confirm_clone', 'confirm_valid', 'confirm_reset', 'confirm_delete', 'sendallconfirmed', 'send')) && (!currentToken() || GETPOST('token', 'alpha') != currentToken())) {
+	accessforbidden('Token not provided or not valid');
+}
+
 // Action clone object
 if ($action == 'confirm_clone' && $confirm == 'yes') {
 	if (empty($_REQUEST["clone_content"]) && empty($_REQUEST["clone_receivers"])) {
 		$mesg='<div class="error">'.$langs->trans("NoCloneOptionsSpecified").'</div>';
 	} else {
 		$object=new SubmitewMessage($db);
-		$result=$object->createFromClone($_REQUEST['id'], $_REQUEST["clone_content"], $_REQUEST["clone_receivers"]);
+		$result=$object->createFromClone((int) $id, $_REQUEST["clone_content"], $_REQUEST["clone_receivers"]);
 		if ($result > 0) {
 			header("Location: ".$_SERVER['PHP_SELF'].'?id='.$result);
 			exit;
@@ -139,7 +144,7 @@ if ($action == 'sendallconfirmed' && $confirm == 'yes') {
 	// ou envoyes en erreur (statut=-1)
 	$sql = "SELECT mc.rowid, mc.label, mc.targetcode, mc.langcode, mc.source_url, mc.login, mc.pass, mc.comment, mc.position, mc.titlelength, mc.descshortlength, mc.desclonglength";
 	$sql .= " FROM ".MAIN_DB_PREFIX."submitew_targets as mc";
-	$sql .= " WHERE mc.statut < 1 AND mc.fk_mailing = ".$id;
+	$sql .= " WHERE mc.statut < 1 AND mc.fk_mailing = ".((int) $id);
 
 	dol_syslog("card.php: select targets sql=".$sql, LOG_DEBUG);
 	$resql=$db->query($sql);
@@ -150,7 +155,7 @@ if ($action == 'sendallconfirmed' && $confirm == 'yes') {
 			dol_syslog("comm/mailing/card.php: nb of targets = ".$num, LOG_DEBUG);
 
 			// Positionne date debut envoi
-			$sql="UPDATE ".MAIN_DB_PREFIX."mailing SET date_envoi=".$db->idate(gmmktime())." WHERE rowid=".$id;
+			$sql="UPDATE ".MAIN_DB_PREFIX."mailing SET date_envoi=".$db->idate(gmmktime())." WHERE rowid=".((int) $id);
 			$resql2=$db->query($sql);
 			if (! $resql2) {
 				dol_print_error($db);
@@ -227,7 +232,7 @@ if ($action == 'sendallconfirmed' && $confirm == 'yes') {
 					dol_syslog("comm/mailing/card.php: ok for #".$i.($mail->error?' - '.$mail->error:''), LOG_DEBUG);
 
 					$sql="UPDATE ".MAIN_DB_PREFIX."mailing_cibles";
-					$sql.=" SET statut=1, date_envoi=".$db->idate(gmmktime())." WHERE rowid=".$obj->rowid;
+					$sql.=" SET statut=1, date_envoi=".$db->idate(gmmktime())." WHERE rowid=".((int) $obj->rowid);
 					$resql2=$db->query($sql);
 					if (! $resql2) {
 						dol_print_error($db);
@@ -239,7 +244,7 @@ if ($action == 'sendallconfirmed' && $confirm == 'yes') {
 					dol_syslog("comm/mailing/card.php: error for #".$i.($mail->error?' - '.$mail->error:''), LOG_WARNING);
 
 					$sql="UPDATE ".MAIN_DB_PREFIX."mailing_cibles";
-					$sql.=" SET statut=-1, date_envoi=".$db->idate(gmmktime())." WHERE rowid=".$obj->rowid;
+					$sql.=" SET statut=-1, date_envoi=".$db->idate(gmmktime())." WHERE rowid=".((int) $obj->rowid);
 					$resql2=$db->query($sql);
 					if (! $resql2) {
 						dol_print_error($db);
@@ -258,7 +263,7 @@ if ($action == 'sendallconfirmed' && $confirm == 'yes') {
 			else $statut=2;	// Status 'sent partially' (because not send to everybody)
 		}
 
-		$sql="UPDATE ".MAIN_DB_PREFIX."mailing SET statut=".$statut." WHERE rowid=".$id;
+		$sql="UPDATE ".MAIN_DB_PREFIX."mailing SET statut=".$statut." WHERE rowid=".((int) $id);
 		dol_syslog("comm/mailing/card.php: update global status sql=".$sql, LOG_DEBUG);
 		$resql2=$db->query($sql);
 		if (! $resql2) {
@@ -460,7 +465,7 @@ if ($action == 'confirm_valid') {
 			dol_print_error($db);
 		}
 	} else {
-		Header("Location: card.php?id=".$_REQUEST["id"]);
+		Header("Location: card.php?id=".((int) $id));
 		exit;
 	}
 }
@@ -490,7 +495,7 @@ if ($action == 'confirm_reset') {
 			dol_print_error($db);
 		}
 	} else {
-		Header("Location: ".$_SERVER["PHP_SELF"]."?id=".$_REQUEST["id"]);
+		Header("Location: ".$_SERVER["PHP_SELF"]."?id=".((int) $id));
 		exit;
 	}
 }
@@ -538,13 +543,13 @@ if ($action == 'create') {
 	dol_htmloutput_mesg($message);
 
 	print '<table class="border" width="100%">';
-	print '<tr><td width="25%" class="fieldrequired">'.$langs->trans("Label").'</td><td><input class="flat" name="label" size="40" value="'.$_POST['label'].'"></td></tr>';
+	print '<tr><td width="25%" class="fieldrequired">'.$langs->trans("Label").'</td><td><input class="flat" name="label" size="40" value="'.dol_escape_htmltag($_POST['label']).'"></td></tr>';
 	print '</table>';
 	print '</br><br>';
 
 	print '<table class="border" width="100%">';
 
-	print '<tr><td width="25%" class="fieldrequired">'.$langs->trans("Title").'</td><td><input class="flat" name="title" size="60" value="'.$_POST['title'].'"></td></tr>';
+	print '<tr><td width="25%" class="fieldrequired">'.$langs->trans("Title").'</td><td><input class="flat" name="title" size="60" value="'.dol_escape_htmltag($_POST['title']).'"></td></tr>';
 
 	print '<tr><td width="25%" class="fieldrequired">'.$langs->trans("Language").'</td><td>';
 	print $formadmin->select_language($_POST['lang_id'], 'lang_id', 0, 0, 1);
@@ -637,7 +642,7 @@ if ($action == 'create') {
 					}
 					$text.=$langs->trans('ConfirmSendingEmailing').'<br>';
 					$text.=$langs->trans('LimitSendingEmailing', $conf->global->MAILING_LIMIT_SENDBYWEB);
-					print $html->formconfirm($_SERVER['PHP_SELF'].'?id='.$_REQUEST['id'], $langs->trans('SendMailing'), $text, 'sendallconfirmed', $formquestion, '', 1, 260);
+					print $html->formconfirm($_SERVER['PHP_SELF'].'?id='.((int) $object->id), $langs->trans('SendMailing'), $text, 'sendallconfirmed', $formquestion, '', 1, 260);
 				}
 			}
 
@@ -736,7 +741,7 @@ if ($action == 'create') {
 					if ($conf->global->MAILING_LIMIT_SENDBYWEB < 0) {
 						print '<a class="butActionRefused" href="#" title="'.dol_escape_htmltag($langs->trans("NotEnoughPermissions")).'">'.$langs->trans("SendMailing").'</a>';
 					} else {
-						print '<a class="butAction" href="'.$_SERVER['PHP_SELF'].'?action=sendall&amp;id='.$object->id.'">'.$langs->trans("SendMailing").'</a>';
+						print '<a class="butAction" href="'.$_SERVER['PHP_SELF'].'?action=sendall&amp;token='.newToken().'&amp;id='.$object->id.'">'.$langs->trans("SendMailing").'</a>';
 					}
 				}
 
@@ -745,7 +750,7 @@ if ($action == 'create') {
 				}
 
 				if (($object->statut == 2 || $object->statut == 3) && $user->hasRight('mailing', 'valider')) {
-					print '<a class="butAction" href="'.$_SERVER['PHP_SELF'].'?action=reset&amp;id='.$object->id.'">'.$langs->trans("ResetMailing").'</a>';
+					print '<a class="butAction" href="'.$_SERVER['PHP_SELF'].'?action=reset&amp;token='.newToken().'&amp;id='.$object->id.'">'.$langs->trans("ResetMailing").'</a>';
 				}
 
 				if (($object->statut <= 1 && $user->hasRight('mailing', 'creer')) || $user->hasRight('mailing', 'supprimer')) {
