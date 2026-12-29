@@ -16,132 +16,128 @@
  */
 
 /**
- *	    \file       htdocs/skincoloreditor/admin/advancededitor.php
- *      \ingroup    skincoloreditor
- *      \brief      Page to setup module SkicolorEditor
+ * \file       htdocs/skincoloreditor/admin/advancededitor.php
+ * \ingroup    skincoloreditor
+ * \brief      Page to setup module SkinColorEditor
  */
 
 // Load Dolibarr environment
-$res=0;
+$res = 0;
 // Try main.inc.php into web root known defined into CONTEXT_DOCUMENT_ROOT (not always defined)
-if (! $res && ! empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) $res=@include str_replace("..", "", $_SERVER["CONTEXT_DOCUMENT_ROOT"])."/main.inc.php";
+if (!$res && !empty($_SERVER["CONTEXT_DOCUMENT_ROOT"])) {
+	$res = @include str_replace("..", "", $_SERVER["CONTEXT_DOCUMENT_ROOT"])."/main.inc.php";
+}
 // Try main.inc.php into web root detected using web root calculated from SCRIPT_FILENAME
-$tmp=empty($_SERVER['SCRIPT_FILENAME'])?'':$_SERVER['SCRIPT_FILENAME'];$tmp2=realpath(__FILE__); $i=strlen($tmp)-1; $j=strlen($tmp2)-1;
-while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i]==$tmp2[$j]) { $i--; $j--; }
-if (! $res && $i > 0 && file_exists(substr($tmp, 0, ($i+1))."/main.inc.php")) $res=@include substr($tmp, 0, ($i+1))."/main.inc.php";
-if (! $res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i+1)))."/main.inc.php")) $res=@include dirname(substr($tmp, 0, ($i+1)))."/main.inc.php";
+$tmp = empty($_SERVER['SCRIPT_FILENAME']) ? '' : $_SERVER['SCRIPT_FILENAME'];
+$tmp2 = realpath(__FILE__);
+$tmp = str_replace('\\', '/', $tmp);
+$tmp2 = str_replace('\\', '/', $tmp2);
+$i = strlen($tmp) - 1;  // @phan-suppress-current-line DolibarrForbiddenFunctionPlugin
+$j = strlen($tmp2) - 1; // @phan-suppress-current-line DolibarrForbiddenFunctionPlugin
+while ($i > 0 && $j > 0 && isset($tmp[$i]) && isset($tmp2[$j]) && $tmp[$i] == $tmp2[$j]) {
+	$i--;
+	$j--;
+}
+if (!$res && $i > 0 && file_exists(substr($tmp, 0, ($i + 1))."/main.inc.php")) {
+	$res = @include substr($tmp, 0, ($i + 1))."/main.inc.php";
+}
+if (!$res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php")) {
+	$res = @include dirname(substr($tmp, 0, ($i + 1)))."/main.inc.php";
+}
 // Try main.inc.php using relative path
-if (! $res && file_exists("../../main.inc.php")) $res=@include "../../main.inc.php";
-if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main.inc.php";
-if (! $res) die("Include of main fails");
+if (!$res && file_exists("../../main.inc.php")) {
+	$res = @include "../../main.inc.php";
+}
+if (!$res && file_exists("../../../main.inc.php")) {
+	$res = @include "../../../main.inc.php";
+}
+if (!$res) {
+	die("Include of main fails");
+}
+
+require_once DOL_DOCUMENT_ROOT.'/core/lib/admin.lib.php';
+require_once __DIR__.'/../lib/skincoloreditor.lib.php';
+
 /**
- * @var Translate $langs
  * @var Conf $conf
+ * @var DoliDB $db
+ * @var Translate $langs
+ * @var User $user
  */
+'@phan-var-force Conf $conf';
+'@phan-var-force DoliDB $db';
+'@phan-var-force Translate $langs';
+'@phan-var-force User $user';
 
-require_once DOL_DOCUMENT_ROOT."/core/lib/admin.lib.php";
-require_once DOL_DOCUMENT_ROOT.'/core/class/html.formadmin.class.php';
-require_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
+$langs->loadLangs(array('admin', 'other', 'skincoloreditor@skincoloreditor'));
 
+if (!isModEnabled('skincoloreditor') || !$user->admin) {
+	accessforbidden();
+}
 
-if (!$user->admin) accessforbidden();
-
-$langs->load("admin");
-$langs->load("other");
-$langs->load("skincoloreditor@skincoloreditor");
-
-$def = array();
-$action=GETPOST('action', 'aZ09');
-$actionsave=GETPOST('save', 'alphanohtml');
-
-
+$action = GETPOST('action', 'aZ09');
 
 /*
  * Actions
  */
 
-if (preg_match('/^set/', $action)) {
-	// This is to force to add a new param after css urls to force new file loading
-	// This set must be done before calling llxHeader().
-	$_SESSION['dol_resetcache']=dol_print_date(dol_now(), 'dayhourlog');
-}
-
-if ($action == 'set') {
+if ($action === 'set') {
 	$name = GETPOST('name', 'aZ09');
 	$value = GETPOST('value', 'aZ09');
-	// Only the personalization activation flag can be modified with this action
-	if ($name == 'THEME_ELDY_ENABLE_PERSONALIZED' && in_array($value, array('0', '1'))) {
-		$res = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
+	if ($name !== 'THEME_ELDY_ENABLE_PERSONALIZED' || !in_array($value, array('0', '1'), true)) {
+		accessforbidden();
+	}
 
-		if (! $res > 0) $error++;
-		if (! $error) {
-			$mesg = "<font class=\"ok\">".$langs->trans("SetupSaved")."</font>";
-		} else {
-			$mesg = "<font class=\"error\">".$langs->trans("Error")."</font>";
-		}
+	$db->begin();
+	$result = dolibarr_set_const($db, $name, $value, 'chaine', 0, '', $conf->entity);
+	if ($result > 0) {
+		$result = skincoloreditorRefreshThemeCache();
+	}
+	if ($result > 0) {
+		$db->commit();
+		setEventMessages($langs->trans('SetupSaved'), null, 'mesgs');
+	} else {
+		$db->rollback();
+		dol_syslog($db->lasterror(), LOG_ERR);
+		setEventMessages($langs->trans('Error'), null, 'errors');
 	}
 }
 
-
-
-
-/**
+/*
  * View
  */
 
-$formfile=new FormFile($db);
+$title = $langs->trans('SkinColorEditorSetup');
+$head = skincoloreditorAdminPrepareHead();
 
-llxHeader('', 'SkinColorEditor', $linktohelp);
+llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-admin');
 
-$linkback='<a href="'.DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1">'.img_picto($langs->trans("BackToModuleList"), 'fa-arrow-left', 'class="pictofixedwidth"').'<span class="hideonsmartphone">'.$langs->trans("BackToModuleList").'</span></a>';
-print_fiche_titre($langs->trans("SkinColorEditorSetup"), $linkback, 'setup');
-print '<br>';
+$linkback = '<a href="'.dol_escape_htmltag(DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">';
+$linkback .= img_picto($langs->trans('BackToModuleList'), 'fa-arrow-left', 'class="pictofixedwidth"');
+$linkback .= '<span class="hideonsmartphone">'.dolPrintLabel($langs->trans('BackToModuleList')).'</span></a>';
 
-print $langs->trans("SkinColorEditorDesc").'<br>';
-print '<br>';
+print load_fiche_titre(dolPrintLabel($title), $linkback, 'setup');
+print dol_get_fiche_head($head, 'advancededitor', dolPrintLabel($title), -1, 'skincoloreditor@skincoloreditor');
 
-print $langs->trans("ActivateColorPersonalizing").': &nbsp; ';
-$name='THEME_ELDY_ENABLE_PERSONALIZED';
-if (empty($conf->global->$name)) {
-	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=1&amp;token='.newToken().'">';
-	print img_picto($langs->trans("Disabled"), 'switch_off');
-	print '</a>';
-} else {
-	print '<a href="'.dol_escape_htmltag($_SERVER["PHP_SELF"]).'?action=set&amp;name='.$name.'&amp;value=0&amp;token='.newToken().'">';
-	print img_picto($langs->trans("Enabled"), 'switch_on');
-	print '</a>';
-}
-print '<br><br><br>';
+print dolPrintLabel($langs->trans('SkinColorEditorDesc')).'<br><br>';
 
-if ($conf->theme != 'eldy') {
-	print '<div class="warning">'.img_warning().' '.$langs->trans("WarningSkinMustBeEldy", $conf->theme).'</div>';
+$enabled = getDolGlobalInt('THEME_ELDY_ENABLE_PERSONALIZED');
+$value = $enabled ? 0 : 1;
+$url = dol_buildpath('/skincoloreditor/admin/advancededitor.php', 1).'?action=set&name=THEME_ELDY_ENABLE_PERSONALIZED&value='.$value.'&token='.newToken();
+print dolPrintLabel($langs->trans('ActivateColorPersonalizing')).': &nbsp; ';
+print '<a href="'.dol_escape_htmltag($url).'">';
+print img_picto($langs->trans($enabled ? 'Enabled' : 'Disabled'), $enabled ? 'switch_on' : 'switch_off');
+print '</a><br><br>';
+
+if ($conf->theme !== 'eldy') {
+	print '<div class="warning">'.img_warning().' '.dolPrintLabel($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div>';
 }
 
-dol_htmloutput_mesg($mesg);
-
-
-if (! empty($conf->global->THEME_ELDY_ENABLE_PERSONALIZED)) {
-	$head=array();
-	$h=0;
-
-	$head[$h][0] = dol_buildpath("/skincoloreditor/admin/quickeditor.php", 1);
-	$head[$h][1] = $langs->trans("SkinColorEditorFastEditor");
-	$head[$h][2] = 'fasteditor';
-	$h++;
-
-	$head[$h][0] = dol_buildpath("/skincoloreditor/admin/advancededitor.php", 1);
-	$head[$h][1] = $langs->trans("SkinColorEditorAdvancedEditor");
-	$head[$h][2] = 'advancededitor';
-	$h++;
-
-	dol_fiche_head($head, 'advancededitor', '', -1);
-
-	print $langs->trans("FeatureNotYetAvailable");
-
-	dol_fiche_end();
+if ($enabled) {
+	print dolPrintLabel($langs->trans('FeatureNotYetAvailable'));
 }
 
+print dol_get_fiche_end();
 
 llxFooter();
-
-if (is_object($db)) $db->close();
+$db->close();
