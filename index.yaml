@@ -281,7 +281,7 @@ packages:
     git-branch: 'master'
     git-system: 'github'
     cover: ''
-    current_version: "4.3.1"
+    current_version: "4.3.2"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "7.0"
