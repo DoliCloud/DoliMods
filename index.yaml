@@ -77,13 +77,13 @@ packages:
       en: 'Module to integrate AWStats statistics reports into Dolibarr'
     status: 'enabled'
     created_at: '2008-03-10'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/awstats'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/awstats/img/awstats.png'
-    current_version: "3.4"
+    current_version: "3.4.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "4.1"
@@ -110,13 +110,13 @@ packages:
       en: 'Module to show the amount billed and remain to billed according to linked invoices on the list of customer or supplier orders'
     status: 'enabled'
     created_at: '2017-01-12'
-    last_updated_at: "2026-12-19"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/billedonorders'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
-    current_version: "4.0.2"
+    current_version: "4.0.3"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "5.2"
@@ -143,13 +143,13 @@ packages:
       en: 'Make your Dolibarr able to be a BitTorrent tracker (and serve .torrent files)'
     status: 'enabled'
     created_at: '2009-02-23'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/bittorrent'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/bittorrent/img/bittorrent.png'
-    current_version: "3.4.1"
+    current_version: "3.4.2"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "4.3"
@@ -209,7 +209,7 @@ packages:
       en: 'Discussion channels to exchange instant messages between users'
     status: 'enabled'
     created_at: '2025-06-24'
-    last_updated_at: "2026-12-13"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/discussion'
     git-branch: 'master'
@@ -275,13 +275,13 @@ packages:
       en: 'Module to add ecotax lines automatically'
     status: 'enabled'
     created_at: '2013-12-08'
-    last_updated_at: "2026-12-18"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ecotaxdeee'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
-    current_version: "4.3.0"
+    current_version: "4.3.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "7.0"
@@ -308,7 +308,7 @@ packages:
       en: 'Make a backup of your Dolibarr data on any Cloud hosting service.'
     status: 'development'
     created_at: '2016-03-29'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/externalbackup'
     git-branch: 'master'
@@ -341,13 +341,13 @@ packages:
       en: 'FacturX utility module'
     status: 'enabled'
     created_at: '2022-03-10'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/facturxutil'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/facturxutil/img/facturxutil.png'
-    current_version: "1.0"
+    current_version: "1.0.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: ""
@@ -374,13 +374,13 @@ packages:
       en: 'A file manager'
     status: 'enabled'
     created_at: '2010-08-18'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/filemanager'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/filemanager/img/object_filemanager.png'
-    current_version: "6.0.1"
+    current_version: "6.0.2"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "7.0"
@@ -407,13 +407,13 @@ packages:
       en: 'Module to integrate Google tools with Dolibarr'
     status: 'enabled'
     created_at: '2008-03-09'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/google'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/google/img/google.png'
-    current_version: "7.0.0"
+    current_version: "7.0.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "7.2"
@@ -440,7 +440,7 @@ packages:
       en: 'IFTTT interface'
     status: 'deprecated'
     created_at: '2019-05-21'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ifttt'
     git-branch: 'master'
@@ -473,7 +473,7 @@ packages:
       en: 'Offer a service to allow an IP Phone (Cisco, Yealink, Thomson, ...) to read Dolibarr contacts for its phone book'
     status: 'enabled'
     created_at: '2014-10-16'
-    last_updated_at: "2026-12-17"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ipphone'
     git-branch: 'master'
@@ -506,7 +506,7 @@ packages:
       en: 'Use a memcached server to increase Dolibarr speed (need PHP functions Memcached or Memcache)'
     status: 'enabled'
     created_at: '2010-05-08'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/memcached'
     git-branch: 'master'
@@ -539,13 +539,13 @@ packages:
       en: 'Module to add monitoring of external systems features'
     status: 'enabled'
     created_at: '2011-01-22'
-    last_updated_at: "2026-12-11"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/monitoring'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
-    current_version: "3.4"
+    current_version: "3.4.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "4.3"
@@ -572,7 +572,7 @@ packages:
       en: 'More templates (by DoliCloud)'
     status: 'experimental'
     created_at: '2012-03-01'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/moretemplates'
     git-branch: 'master'
@@ -605,7 +605,7 @@ packages:
       en: 'Add a widgets for home dashboard with editable HTML content'
     status: 'development'
     created_at: '2019-03-01'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/mywidgets'
     git-branch: 'master'
@@ -638,13 +638,13 @@ packages:
       en: 'Provides an endpoint allowing a Netatmo camera to push an event into the agenda'
     status: 'enabled'
     created_at: '2019-07-18'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/netatmo'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/netatmo/img/netatmo.png'
-    current_version: "1.0"
+    current_version: "1.0.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "5.5"
@@ -704,7 +704,7 @@ packages:
       en: 'Add capabilities to convert amounts and numbers into value in full text (only few languages supported)'
     status: 'enabled'
     created_at: '2011-03-03'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/numberwords'
     git-branch: 'master'
@@ -737,7 +737,7 @@ packages:
       en: 'Module to integrate OpenStreetMap tools with Dolibarr'
     status: 'enabled'
     created_at: '2012-04-04'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/openstreetmap'
     git-branch: 'master'
@@ -770,7 +770,7 @@ packages:
       en: 'Add some features to use OVH interfaces (Send SMS with a subscription to OVH SMS API and make Click2Dial with OVH SIP server)'
     status: 'enabled'
     created_at: '2010-12-04'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/ovh'
     git-branch: 'master'
@@ -836,13 +836,13 @@ packages:
       en: 'Add a system information page into your Tools menu'
     status: 'enabled'
     created_at: '2010-07-19'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/phpsysinfo'
     git-branch: 'master'
     git-system: 'github'
     cover: ''
-    current_version: "3.9"
+    current_version: "3.9.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "5.2"
@@ -902,7 +902,7 @@ packages:
       en: 'Add features to get summarized information on sales on a Prestashop eCommerce.'
     status: 'enabled'
     created_at: '2019-03-29'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/prestashopget'
     git-branch: 'master'
@@ -935,7 +935,7 @@ packages:
       en: 'Create a supplier invoice on an entity each time a customer invoice is created on a dedicated customer.'
     status: 'enabled'
     created_at: '2019-06-06'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/revertinvoice'
     git-branch: 'master'
@@ -968,7 +968,7 @@ packages:
       en: 'Saf-T PT MOSS'
     status: 'development'
     created_at: '2022-01-18'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/saftpt'
     git-branch: 'master'
@@ -1001,13 +1001,13 @@ packages:
       en: 'Add menu entry to pilot a scanner plugged to a Dolibarr server (Linux server only)'
     status: 'enabled'
     created_at: '2010-11-13'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/scanner'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/scanner/img/scanner.png'
-    current_version: "3.4"
+    current_version: "3.4.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: "4.3"
@@ -1034,7 +1034,7 @@ packages:
       en: 'Select Bank account to show on invoice generated documents'
     status: 'enabled'
     created_at: '2013-02-23'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/selectbank'
     git-branch: 'master'
@@ -1067,7 +1067,7 @@ packages:
       en: 'Add some features to use SendGrid interfaces'
     status: 'development'
     created_at: '2017-10-13'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/sendgrid'
     git-branch: 'master'
@@ -1166,7 +1166,7 @@ packages:
       en: 'A manager to help to submit an article/scoop towards several targets (Twitter, Facebook, Digg, EMail, Major news web sites...)'
     status: 'development'
     created_at: '2010-07-28'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/submiteverywhere'
     git-branch: 'master'
@@ -1199,7 +1199,7 @@ packages:
       en: 'Allow to activate a tawkto chat popup inside Dolibarr backoffice (to chat with a support provider available on TawkTo)'
     status: 'enabled'
     created_at: '2017-10-13'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/tawkto'
     git-branch: 'master'
@@ -1265,7 +1265,7 @@ packages:
       en: 'Can generate french Cerfa documents for VAT'
     status: 'enabled'
     created_at: '2012-02-29'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-19"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/tvacerfa'
     git-branch: 'master'
@@ -1298,13 +1298,13 @@ packages:
       en: 'Add all zip codes for France, Belgium, Switzerland into Dolibarr tables to have full zip/town autocomplete. Add a dictionary to edit them.'
     status: 'enabled'
     created_at: '2011-03-03'
-    last_updated_at: "2026-12-08"
+    last_updated_at: "2026-12-29"
     category: ''
     git: 'https://github.com/DoliCloud/DoliMods/tree/master/htdocs/zipautofillfr'
     git-branch: 'master'
     git-system: 'github'
     cover: 'https://raw.githubusercontent.com/DoliCloud/DoliMods/master/htdocs/zipautofillfr/img/zipautofillfr.png'
-    current_version: "12.0"
+    current_version: "12.0.1"
     dolibarrmin: "18.0"
     dolibarrmax: "24.0"
     phpmin: ""
