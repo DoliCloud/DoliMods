@@ -92,7 +92,7 @@ class modSkinColorEditor extends DolibarrModules
 		);
 
 		$this->tabs = array(
-			0 => array('data' => 'user:+tabskincoloreditors:ColorEditor:skincoloreditor@skincoloreditor:1:/skincoloreditor/usercolors.php?id=__ID__'),
+			0 => 'user:+tabskincoloreditors:ColorEditor:skincoloreditor@skincoloreditor:1:/skincoloreditor/usercolors.php?id=__ID__',
 		);
 		$this->dictionaries = array();
 		$this->boxes = array();

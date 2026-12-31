@@ -26,6 +26,7 @@
 require '../main.inc.php';
 /**
  * @var Translate $langs
+ * @var User $user
  * @var Conf $conf
  */
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.form.class.php';

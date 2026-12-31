@@ -114,27 +114,27 @@ llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-admin');
 
 $linkback = '<a href="'.dol_escape_htmltag(DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">';
 $linkback .= img_picto($langs->trans('BackToModuleList'), 'fa-arrow-left', 'class="pictofixedwidth"');
-$linkback .= '<span class="hideonsmartphone">'.dolPrintLabel($langs->trans('BackToModuleList')).'</span></a>';
+$linkback .= '<span class="hideonsmartphone">'.dol_escape_htmltag($langs->trans('BackToModuleList')).'</span></a>';
 
-print load_fiche_titre(dolPrintLabel($title), $linkback, 'setup');
-print dol_get_fiche_head($head, 'advancededitor', dolPrintLabel($title), -1, 'skincoloreditor@skincoloreditor');
+print load_fiche_titre(dol_escape_htmltag($title), $linkback, 'setup');
+print dol_get_fiche_head($head, 'advancededitor', dol_escape_htmltag($title), -1, 'skincoloreditor@skincoloreditor');
 
-print dolPrintLabel($langs->trans('SkinColorEditorDesc')).'<br><br>';
+print dol_escape_htmltag($langs->trans('SkinColorEditorDesc')).'<br><br>';
 
 $enabled = getDolGlobalInt('THEME_ELDY_ENABLE_PERSONALIZED');
 $value = $enabled ? 0 : 1;
 $url = dol_buildpath('/skincoloreditor/admin/advancededitor.php', 1).'?action=set&name=THEME_ELDY_ENABLE_PERSONALIZED&value='.$value.'&token='.newToken();
-print dolPrintLabel($langs->trans('ActivateColorPersonalizing')).': &nbsp; ';
+print dol_escape_htmltag($langs->trans('ActivateColorPersonalizing')).': &nbsp; ';
 print '<a href="'.dol_escape_htmltag($url).'">';
 print img_picto($langs->trans($enabled ? 'Enabled' : 'Disabled'), $enabled ? 'switch_on' : 'switch_off');
 print '</a><br><br>';
 
 if ($conf->theme !== 'eldy') {
-	print '<div class="warning">'.img_warning().' '.dolPrintLabel($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div>';
+	print '<div class="warning">'.img_warning().' '.dol_escape_htmltag($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div>';
 }
 
 if ($enabled) {
-	print dolPrintLabel($langs->trans('FeatureNotYetAvailable'));
+	print dol_escape_htmltag($langs->trans('FeatureNotYetAvailable'));
 }
 
 print dol_get_fiche_end();

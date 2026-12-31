@@ -1,5 +1,8 @@
 <?php
 include "./pre.inc.php";
+/**
+ * @var DoliDB $db
+ */
 require_once "funcsv2.php";
 
 $summaryupdate = array();
@@ -18,6 +21,7 @@ $i = 0;
 while ($row = $db->fetch_row($results)) {
 	$writeout = "row" . $i % 2;
 	list($hash, $seeders, $leechers, $bytes, $filename) = $row;
+	// @phpstan-ignore if.alwaysTrue (switch kept to disable the locking by hand)
 	if ($locking) {
 		//peercaching ALWAYS on
 		quickQuery("LOCK TABLES ".$prefix."x$hash WRITE, ".$prefix."y$hash WRITE, ".$prefix."summary WRITE");

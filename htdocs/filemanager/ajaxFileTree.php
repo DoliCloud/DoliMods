@@ -56,6 +56,7 @@ if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main
 if (! $res) die("Include of main fails");
 /**
  * @var Translate $langs
+ * @var DoliDB $db
  */
 
 dol_include_once("/filemanager/class/filemanagerroots.class.php");

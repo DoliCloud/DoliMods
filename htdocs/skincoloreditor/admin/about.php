@@ -91,32 +91,35 @@ llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-admin_abou
 
 $linkback = '<a href="'.dol_escape_htmltag(DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">';
 $linkback .= img_picto($langs->trans('BackToModuleList'), 'fa-arrow-left', 'class="pictofixedwidth"');
-$linkback .= '<span class="hideonsmartphone">'.dolPrintLabel($langs->trans('BackToModuleList')).'</span></a>';
+$linkback .= '<span class="hideonsmartphone">'.dol_escape_htmltag($langs->trans('BackToModuleList')).'</span></a>';
 
-print load_fiche_titre(dolPrintLabel($title), $linkback, 'setup');
-print dol_get_fiche_head($head, 'about', dolPrintLabel($title), -1, 'skincoloreditor@skincoloreditor');
+print load_fiche_titre(dol_escape_htmltag($title), $linkback, 'setup');
+print dol_get_fiche_head($head, 'about', dol_escape_htmltag($title), -1, 'skincoloreditor@skincoloreditor');
 
 dol_include_once('/skincoloreditor/core/modules/modSkinColorEditor.class.php');
 $tmpmodule = new modSkinColorEditor($db);
-print dolPrintHTML($tmpmodule->getDescLong());
+// dolPrintHTML() does not exist before Dolibarr 19
+$desclong = $tmpmodule->getDescLong();
+print (function_exists('dolPrintHTML') ? dolPrintHTML($desclong) : $desclong);
 
 print '<br><hr><br>';
-print dolPrintHTML($langs->trans('AboutInfo')).'<br><br>';
+$aboutinfo = $langs->trans('AboutInfo');
+print (function_exists('dolPrintHTML') ? dolPrintHTML($aboutinfo) : $aboutinfo).'<br><br>';
 
-print dolPrintLabel($langs->trans('MoreModules')).'<br>';
+print dol_escape_htmltag($langs->trans('MoreModules')).'<br>';
 $url = 'https://www.dolistore.com/search.php?search_query=dolicloud';
 $alt = dol_string_nohtmltag($langs->transnoentities('MoreModulesLink'));
 print '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer external">';
 print '<img width="180" alt="'.dol_escape_htmltag($alt).'" src="'.dol_escape_htmltag(DOL_URL_ROOT.'/theme/dolistore_logo.png').'"></a><br><br>';
 
-print dolPrintLabel($langs->trans('MoreCloudHosting')).'<br>';
+print dol_escape_htmltag($langs->trans('MoreCloudHosting')).'<br>';
 $url = 'https://www.dolicloud.com?origin=dolimods';
 $alt = dol_string_nohtmltag($langs->transnoentities('MoreCloudHostingLink'));
 $imageurl = dol_buildpath('/skincoloreditor/img/dolicloud_logo.png', 1);
 print '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer external">';
 print '<img width="180" alt="'.dol_escape_htmltag($alt).'" src="'.dol_escape_htmltag($imageurl).'"></a><br><br>';
 
-print dolPrintLabel($langs->trans('CompatibleWithDoliDroid')).'<br>';
+print dol_escape_htmltag($langs->trans('CompatibleWithDoliDroid')).'<br>';
 $url = 'https://play.google.com/store/apps/details?id=com.nltechno.dolidroidpro';
 $imageurl = dol_buildpath('/skincoloreditor/img/dolidroid_512x512_en.png', 1);
 print '<a href="'.dol_escape_htmltag($url).'" target="_blank" rel="noopener noreferrer external">';

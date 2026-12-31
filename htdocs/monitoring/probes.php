@@ -42,6 +42,7 @@ if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main
 if (! $res) die("Include of main fails");
 /**
  * @var Translate $langs
+ * @var User $user
  */
 
 require_once DOL_DOCUMENT_ROOT."/core/lib/admin.lib.php";

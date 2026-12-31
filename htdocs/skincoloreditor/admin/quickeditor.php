@@ -173,26 +173,28 @@ llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-admin');
 
 $linkback = '<a href="'.dol_escape_htmltag(DOL_URL_ROOT.'/admin/modules.php?restore_lastsearch_values=1').'">';
 $linkback .= img_picto($langs->trans('BackToModuleList'), 'fa-arrow-left', 'class="pictofixedwidth"');
-$linkback .= '<span class="hideonsmartphone">'.dolPrintLabel($langs->trans('BackToModuleList')).'</span></a>';
+$linkback .= '<span class="hideonsmartphone">'.dol_escape_htmltag($langs->trans('BackToModuleList')).'</span></a>';
 
-print load_fiche_titre(dolPrintLabel($title), $linkback, 'setup');
-print dol_get_fiche_head($head, 'fasteditor', dolPrintLabel($title), -1, 'skincoloreditor@skincoloreditor');
+print load_fiche_titre(dol_escape_htmltag($title), $linkback, 'setup');
+print dol_get_fiche_head($head, 'fasteditor', dol_escape_htmltag($title), -1, 'skincoloreditor@skincoloreditor');
 
-print dolPrintLabel($langs->trans('SkinColorEditorDesc')).'<br><br>';
+print dol_escape_htmltag($langs->trans('SkinColorEditorDesc')).'<br><br>';
 
 $enabled = getDolGlobalInt('THEME_ELDY_ENABLE_PERSONALIZED');
 $value = $enabled ? 0 : 1;
 $url = dol_buildpath('/skincoloreditor/admin/quickeditor.php', 1).'?action=set&name=THEME_ELDY_ENABLE_PERSONALIZED&value='.$value.'&token='.newToken();
-print dolPrintLabel($langs->trans('ActivateColorPersonalizing')).': &nbsp; ';
+print dol_escape_htmltag($langs->trans('ActivateColorPersonalizing')).': &nbsp; ';
 print '<a href="'.dol_escape_htmltag($url).'">';
 print img_picto($langs->trans($enabled ? 'Enabled' : 'Disabled'), $enabled ? 'switch_on' : 'switch_off');
 print '</a><br><br>';
 
 if ($conf->theme !== 'eldy') {
-	print '<div class="warning">'.img_warning().' '.dolPrintLabel($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div><br>';
+	print '<div class="warning">'.img_warning().' '.dol_escape_htmltag($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div><br>';
 } elseif ($enabled && getDolUserInt('THEME_ELDY_ENABLE_PERSONALIZED')) {
 	$userurl = dol_buildpath('/skincoloreditor/usercolors.php', 1).'?id='.$user->id;
-	print '<div class="warning">'.img_warning().' '.dolPrintHTML($langs->trans('YourUseHasPersonalized', $userurl, $langs->transnoentitiesnoconv('ColorEditor'))).'</div><br>';
+	$warningtext = $langs->trans('YourUseHasPersonalized', $userurl, $langs->transnoentitiesnoconv('ColorEditor'));
+	// dolPrintHTML() does not exist before Dolibarr 19
+	print '<div class="warning">'.img_warning().' '.(function_exists('dolPrintHTML') ? dolPrintHTML($warningtext) : $warningtext).'</div><br>';
 }
 
 if ($enabled) {
@@ -200,15 +202,15 @@ if ($enabled) {
 	print '<input type="hidden" name="token" value="'.newToken().'">';
 	print '<input type="hidden" name="action" value="setcolor">';
 	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre"><td>'.dolPrintLabel($langs->trans('Parameter')).'</td><td>'.dolPrintLabel($langs->trans('Value')).'</td></tr>';
+	print '<tr class="liste_titre"><td>'.dol_escape_htmltag($langs->trans('Parameter')).'</td><td>'.dol_escape_htmltag($langs->trans('Value')).'</td></tr>';
 
 	$fontvalue = getDolGlobalString('THEME_ELDY_FONT_SIZE1');
-	print '<tr class="oddeven"><td><label for="THEME_ELDY_FONT_SIZE1">'.dolPrintLabel($langs->trans('FontSize')).'</label></td>';
+	print '<tr class="oddeven"><td><label for="THEME_ELDY_FONT_SIZE1">'.dol_escape_htmltag($langs->trans('FontSize')).'</label></td>';
 	print '<td><input type="text" class="flat" id="THEME_ELDY_FONT_SIZE1" name="THEME_ELDY_FONT_SIZE1" size="4" value="'.dol_escape_htmltag($fontvalue).'"></td></tr>';
 
 	foreach ($colorfields as $name => $label) {
 		$colorvalue = getDolGlobalString($name);
-		print '<tr class="oddeven"><td><label for="'.dol_escape_htmltag('colorpicker'.$name).'">'.dolPrintLabel($langs->trans($label)).'</label></td>';
+		print '<tr class="oddeven"><td><label for="'.dol_escape_htmltag('colorpicker'.$name).'">'.dol_escape_htmltag($langs->trans($label)).'</label></td>';
 		print '<td>'.$formother->selectColor(skincoloreditorGetColorHex($colorvalue), $name, '', 1).'</td></tr>';
 	}
 
