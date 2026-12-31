@@ -58,7 +58,9 @@ class modOpenStreetMap extends DolibarrModules
 		$this->module_parts = array(
 			'triggers' => 0,
 			// Hook context 'main' is used to allow the map tiles into the Content Security Policy (see class/actions_openstreetmap.class.php)
-			'hooks' => array('main'),
+			// Contexts 'thirdpartylist', 'contactlist', 'poslist' and the contact list variants 'contactprospectlist', 'contactcustomerlist',
+			// 'contactsupplierlist', 'contactotherlist' add the geocoding columns (latitude, longitude, geocoded status) on the lists of third parties and contacts
+			'hooks' => array('main', 'thirdpartylist', 'contactlist', 'poslist', 'contactprospectlist', 'contactcustomerlist', 'contactsupplierlist', 'contactotherlist'),
 			// Address autofill on third party, contact and member forms (OPENSTREETMAP_PDOK_AUTOFILL and OPENSTREETMAP_EU_AUTOFILL)
 			'js' => array('/openstreetmap/js/pdokautofill.js'),
 		);

@@ -426,7 +426,21 @@ function openstreetmap_get_coordinates($db, $type, $id, $obj, $cached = null, $n
 		$sql .= " '".$db->escape($res['source'])."', '".$db->escape($code)."', '".$db->escape($label)."')";
 	}
 	if (!$db->query($sql)) {
-		dol_syslog("openstreetmap_get_coordinates: failed to save cache ".$db->lasterror(), LOG_WARNING);
+		if (empty($cached['rowid']) && $db->lasterrno() === 'DB_ERROR_RECORD_ALREADY_EXISTS') {
+			// A concurrent request geocoded the same object between our SELECT and our INSERT: the unique key
+			// uk_openstreetmap_geo (entity, fk_object, type_object) rejected our INSERT. Retry as an UPDATE on the
+			// unique key columns (the rowid of the concurrent row is unknown here). The rejected INSERT still leaves
+			// one ERR line in dolibarr.log (DoliDB logs query errors itself), unavoidable without DB-specific syntax.
+			$sql = "UPDATE ".MAIN_DB_PREFIX."openstreetmap_geo SET";
+			$sql .= " latitude = ".$sqllat.", longitude = ".$sqllon.", address = ".$sqladdress.",";
+			$sql .= " source = '".$db->escape($res['source'])."', result_code = '".$db->escape($code)."', result_label = '".$db->escape($label)."'";
+			$sql .= " WHERE entity = ".((int) $conf->entity)." AND fk_object = ".((int) $id)." AND type_object = '".$db->escape($type)."'";
+			if (!$db->query($sql)) {
+				dol_syslog("openstreetmap_get_coordinates: failed to save cache ".$db->lasterror(), LOG_WARNING);
+			}
+		} else {
+			dol_syslog("openstreetmap_get_coordinates: failed to save cache ".$db->lasterror(), LOG_WARNING);
+		}
 	}
 
 	if ($code == 'OK') {
