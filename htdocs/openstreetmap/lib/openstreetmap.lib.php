@@ -25,7 +25,7 @@
 /**
  *  Define head array for tabs of openstreetmap tools setup pages
  *
- *  @return			Array of head
+ *  @return	array<array{0:string,1:string,2:string}>	Array of tabs
  */
 function openstreetmapadmin_prepare_head()
 {
@@ -125,7 +125,7 @@ function openstreetmap_include_leaflet($withcluster = 0)
 		$out .= '<link rel="stylesheet" href="'.$url.'/markercluster/MarkerCluster.Default.css">'."\n";
 		$out .= '<script src="'.$url.'/markercluster/leaflet.markercluster.js"></script>'."\n";
 	}
-	$out .= '<script>L.Icon.Default.imagePath = "'.dol_escape_js($url.'/leaflet/images/').'";</script>'."\n";
+	$out .= '<script>L.Icon.Default.imagePath = "'.dol_escape_js($url.'/leaflet/images/', 2).'";</script>'."\n";
 	return $out;
 }
 

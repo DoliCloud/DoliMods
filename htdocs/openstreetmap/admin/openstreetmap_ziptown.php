@@ -220,7 +220,7 @@ document.getElementById("ziptownimport").addEventListener("submit", function(e) 
 	var input = this.querySelector("input[name=ziptownfile]");
 	if (document.getElementById("source_file").checked && input.files.length && input.files[0].size > '.((int) $maxkb * 1024).') {
 		e.preventDefault();
-		alert("'.dol_escape_js($langs->transnoentitiesnoconv("OpenStreetMapZiptownFileTooLarge").' '.$langs->transnoentitiesnoconv("OpenStreetMapZiptownMaxSize", dol_print_size($maxkb * 1024, 1))).'");
+		alert("'.dol_escape_js($langs->transnoentitiesnoconv("OpenStreetMapZiptownFileTooLarge").' '.$langs->transnoentitiesnoconv("OpenStreetMapZiptownMaxSize", dol_print_size($maxkb * 1024, 1)), 2).'");
 	}
 });
 </script>';
@@ -265,10 +265,10 @@ if (count($jobs)) {
 
 	print '<script>
 (function() {
-	var url = "'.dol_escape_js(dol_buildpath('/openstreetmap/ajax/ziptown.php', 1)).'";
+	var url = "'.dol_escape_js(dol_buildpath('/openstreetmap/ajax/ziptown.php', 1), 2).'";
 	// Token of the current page: the background request does not renew the token (NOTOKENRENEWAL)
-	var token = "'.dol_escape_js(currentToken()).'";
-	var txtstopped = "'.dol_escape_js($langs->transnoentitiesnoconv("OpenStreetMapZiptownRefreshStopped")).'";
+	var token = "'.dol_escape_js(currentToken(), 2).'";
+	var txtstopped = "'.dol_escape_js($langs->transnoentitiesnoconv("OpenStreetMapZiptownRefreshStopped"), 2).'";
 	var finished = false;
 	var networkerrors = 0;
 	function stopWithError(detail) {

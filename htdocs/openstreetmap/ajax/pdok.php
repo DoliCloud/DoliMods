@@ -55,7 +55,7 @@ top_httphead('application/json');
  *
  * @param	array<string,mixed>	$data		Data to return
  * @param	int		$httpcode	HTTP code
- * @return	void
+ * @return	never
  */
 function openstreetmap_pdok_answer($data, $httpcode = 200)
 {

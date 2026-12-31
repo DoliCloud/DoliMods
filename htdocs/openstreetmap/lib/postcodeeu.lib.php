@@ -41,6 +41,7 @@ function openstreetmap_postcodeeu_countries()
  *  Return the countries selected in the setup for Postcode.eu
  *
  *  @return		array<int,string>		ISO 3166-1 alpha-2 codes
+ *  @phan-suppress PhanPluginMoreSpecificActualReturnType
  */
 function openstreetmap_postcodeeu_selected_countries()
 {
@@ -112,9 +113,8 @@ function openstreetmap_postcodeeu_stored_encrypted($db)
 {
 	global $conf;
 
-	$names = array("'OPENSTREETMAP_POSTCODEEU_KEY'", "'OPENSTREETMAP_POSTCODEEU_SECRET'");
 	$sql = "SELECT ".$db->decrypt('value')." as value FROM ".MAIN_DB_PREFIX."const";
-	$sql .= " WHERE ".$db->decrypt('name')." IN (".implode(',', $names).")";
+	$sql .= " WHERE ".$db->decrypt('name')." IN ('OPENSTREETMAP_POSTCODEEU_KEY', 'OPENSTREETMAP_POSTCODEEU_SECRET')";
 	$sql .= " AND entity IN (0, ".((int) $conf->entity).")";
 	$resql = $db->query($sql);
 	if (!$resql) {
@@ -204,6 +204,7 @@ function openstreetmap_postcodeeu_suggest($q, $countrycode, $lang = '', $context
  *
  *  @param		array<mixed>	$data		Decoded answer
  *  @return		array<int,array<string,mixed>>|string	Suggestions, or 'BAD_RESPONSE'
+ *  @phan-suppress PhanPluginMoreSpecificActualReturnType
  */
 function openstreetmap_postcodeeu_parse_suggest($data)
 {

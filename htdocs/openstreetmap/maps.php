@@ -59,7 +59,7 @@ $dol_openinpopup=GETPOST('dol_openinpopup', 'aZ09');	// Name of popup if page is
 // Load third party
 if (empty($mode) || $mode=='societe' || $mode=='thirdparty') {
 	include_once DOL_DOCUMENT_ROOT.'/societe/class/societe.class.php';
-	$id = GETPOST('id', 'int');
+	$id = GETPOSTINT('id');
 	$object = new Societe($db);
 	$object->id = $id;
 	$object->fetch($id);
@@ -68,7 +68,7 @@ if (empty($mode) || $mode=='societe' || $mode=='thirdparty') {
 }
 if ($mode=='contact') {
 	include_once DOL_DOCUMENT_ROOT.'/contact/class/contact.class.php';
-	$id = GETPOST('id', 'int');
+	$id = GETPOSTINT('id');
 	$object = new Contact($db);
 	$object->id = $id;
 	$object->fetch($id);
@@ -77,7 +77,7 @@ if ($mode=='contact') {
 }
 if ($mode=='member') {
 	include_once DOL_DOCUMENT_ROOT.'/adherents/class/adherent.class.php';
-	$id = GETPOST('id', 'int');
+	$id = GETPOSTINT('id');
 	$object = new Adherent($db);
 	$object->id = $id;
 	$object->fetch($id);
@@ -86,9 +86,9 @@ if ($mode=='member') {
 }
 if ($mode=='user') {
 	include_once DOL_DOCUMENT_ROOT.'/user/class/user.class.php';
-	$id = GETPOST('id', 'int');
+	$id = GETPOSTINT('id');
 	$object = new User($db);
-	$object->id = (int) $id;
+	$object->id = $id;
 	$object->fetch($id);
 	$address = $object->getFullAddress(1, ', ');
 }
@@ -172,7 +172,7 @@ if (empty($dol_openinpopup)) {
 
 	// Address
 	print "<tr><td valign=\"top\">".$langs->trans('Address').'</td><td colspan="'.(2+(($showlogo || $showbarcode)?0:1)).'">';
-	dol_print_address($object->address, 'gmap', $mode, $object->id);
+	dol_print_address((string) $object->address, 'gmap', $mode, $object->id);
 	print "</td></tr>";
 
 	// Zip / Town

@@ -36,7 +36,9 @@ if (! $res && file_exists("../../main.inc.php")) $res=@include "../../main.inc.p
 if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main.inc.php";
 if (! $res) die("Include of main fails");
 /**
+ * @var DoliDB $db
  * @var Translate $langs
+ * @var User $user
  */
 
 require_once DOL_DOCUMENT_ROOT."/core/lib/admin.lib.php";
@@ -64,6 +66,7 @@ $head=openstreetmapadmin_prepare_head();
 print dol_get_fiche_head($head, 'tababout', $langs->trans("OpenStreetMapTools"), -1);
 
 dol_include_once('/openstreetmap/core/modules/modOpenStreetMap.class.php');
+'@phan-var-force DoliDB $db';
 $tmpmodule = new modOpenStreetMap($db);
 if (method_exists($tmpmodule, 'getDescLong')) print $tmpmodule->getDescLong();
 

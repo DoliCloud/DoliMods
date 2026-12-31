@@ -92,6 +92,7 @@ function openstreetmap_ziptown_download_geonames($countrycode, $destfile)
  *  @param		string		$mode			'add': add the missing zip codes and towns; 'replace': also remove, at the end, the
  *  										rows added before by this module for this country that are not in the file anymore
  *  @return		array<string,mixed>|int		Job if OK, or <0 if KO: -1 file, -2 no ZipArchive, -3 bad zip,
+ *  @phan-suppress PhanPluginMoreSpecificActualReturnType
  *  										-4 GeoNames gazetteer, -5 too many lines (see openstreetmap_ziptown_max_rows())
  */
 function openstreetmap_ziptown_job_create($db, $countryid, $countrycode, $file, $name, $mode = 'add')
@@ -412,7 +413,7 @@ function openstreetmap_ziptown_import($db, $countryid, $rows, $importkey = '')
 			// Rows of the module seen again: they get the key of this import
 			if (count($rowidsseen)) {
 				$sql = "UPDATE ".MAIN_DB_PREFIX."openstreetmap_ziptown SET import_key = '".$db->escape($importkey)."'";
-				$sql .= " WHERE fk_ziptown IN (".implode(',', array_map('intval', $rowidsseen)).")";
+				$sql .= " WHERE fk_ziptown IN (".$db->sanitize(implode(',', array_map('intval', $rowidsseen))).")";
 				if (!$db->query($sql)) {
 					dol_syslog("openstreetmap_ziptown_import: ".$db->lasterror(), LOG_WARNING);
 				}
@@ -423,11 +424,14 @@ function openstreetmap_ziptown_import($db, $countryid, $rows, $importkey = '')
 				$tracking = array();
 				foreach (array_keys($keysadded) as $key) {
 					if ($after !== null && isset($after[$key])) {
-						$tracking[] = "(".((int) $after[$key]).", ".((int) $countryid).", '".$db->escape($importkey)."')";
+						$tracking[] = (int) $after[$key];
 					}
 				}
 				if (count($tracking)) {
-					$sql = "INSERT INTO ".MAIN_DB_PREFIX."openstreetmap_ziptown (fk_ziptown, fk_pays, import_key) VALUES ".implode(', ', $tracking);
+					// One INSERT ... SELECT for the chunk
+					$sql = "INSERT INTO ".$db->prefix()."openstreetmap_ziptown (fk_ziptown, fk_pays, import_key)";
+					$sql .= " SELECT rowid, ".((int) $countryid).", '".$db->escape($importkey)."' FROM ".$db->prefix()."c_ziptown";
+					$sql .= " WHERE rowid IN (".$db->sanitize(implode(',', $tracking)).")";
 					if (!$db->query($sql)) {
 						dol_syslog("openstreetmap_ziptown_import: ".$db->lasterror(), LOG_WARNING);
 					}
@@ -443,7 +447,7 @@ function openstreetmap_ziptown_import($db, $countryid, $rows, $importkey = '')
  *
  *  @param		DoliDB		$db			Database handler
  *  @param		int			$countryid	Id of country
- *  @param		array<string,string>	$zips	Zip codes, already escaped and quoted
+ *  @param		array<string,string>	$zips	Zip codes, already escaped and quoted (letters, digits, spaces and dashes)
  *  @return		array<string,int>|null	'zip|town in lower case' => rowid, or null if KO
  */
 function openstreetmap_ziptown_rowids($db, $countryid, $zips)
@@ -452,7 +456,7 @@ function openstreetmap_ziptown_rowids($db, $countryid, $zips)
 	if (!count($zips)) {
 		return $rowids;
 	}
-	$sql = "SELECT rowid, zip, town FROM ".MAIN_DB_PREFIX."c_ziptown WHERE fk_pays = ".((int) $countryid)." AND zip IN (".implode(',', $zips).")";
+	$sql = "SELECT rowid, zip, town FROM ".$db->prefix()."c_ziptown WHERE fk_pays = ".((int) $countryid)." AND zip IN (".$db->sanitize(implode(',', $zips), 1, 0, 1).")";
 	$resql = $db->query($sql);
 	if (!$resql) {
 		dol_syslog("openstreetmap_ziptown_rowids: ".$db->lasterror(), LOG_ERR);
