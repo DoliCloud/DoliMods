@@ -204,17 +204,17 @@ $title = $langs->trans('ColorEditor');
 llxHeader('', $title, '', 0, 0, '', '', '', 'mod-skincoloreditor page-user');
 
 $head = user_prepare_head($object);
-print dol_get_fiche_head($head, 'tabskincoloreditors', dolPrintLabel($langs->trans('User')), -1, 'user');
+print dol_get_fiche_head($head, 'tabskincoloreditors', dol_escape_htmltag($langs->trans('User')), -1, 'user');
 dol_banner_tab($object, 'id', '', $canreaduser);
 print '<div class="underbanner clearboth"></div>';
 print dol_get_fiche_end();
 
-print dolPrintLabel($langs->trans('SkinColorEditorDescUser')).'<br><br>';
+print dol_escape_htmltag($langs->trans('SkinColorEditorDescUser')).'<br><br>';
 
 $enabled = getDolUserInt('THEME_ELDY_ENABLE_PERSONALIZED', 0, $object);
 $value = $enabled ? 0 : 1;
 $url = dol_buildpath('/skincoloreditor/usercolors.php', 1).'?action=set&name=THEME_ELDY_ENABLE_PERSONALIZED&value='.$value.'&id='.$object->id.'&token='.newToken();
-print dolPrintLabel($langs->trans('ActivateColorPersonalizingUser')).': &nbsp; ';
+print dol_escape_htmltag($langs->trans('ActivateColorPersonalizingUser')).': &nbsp; ';
 if (!$caneditfield) {
 	print img_picto($langs->trans($enabled ? 'Enabled' : 'Disabled'), $enabled ? 'switch_on' : 'switch_off');
 } elseif (!$enabled && !empty($dolibarr_main_demo)) {
@@ -227,11 +227,11 @@ if (!$caneditfield) {
 print '<br><br>';
 
 if ($conf->theme !== 'eldy') {
-	print '<div class="warning">'.img_warning().' '.dolPrintLabel($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div><br>';
+	print '<div class="warning">'.img_warning().' '.dol_escape_htmltag($langs->trans('WarningSkinMustBeEldy', $conf->theme)).'</div><br>';
 }
 
 if ($enabled) {
-	print dolPrintLabel($langs->trans('ForceSpecificValue')).':<br><br>';
+	print dol_escape_htmltag($langs->trans('ForceSpecificValue')).':<br><br>';
 
 	if ($caneditfield) {
 		print '<form name="formcolor" method="POST" action="'.dol_escape_htmltag(dol_buildpath('/skincoloreditor/usercolors.php', 1)).'">';
@@ -241,20 +241,20 @@ if ($enabled) {
 	}
 
 	print '<table class="noborder centpercent">';
-	print '<tr class="liste_titre"><td>'.dolPrintLabel($langs->trans('Parameter')).'</td><td>'.dolPrintLabel($langs->trans('Value')).'</td></tr>';
+	print '<tr class="liste_titre"><td>'.dol_escape_htmltag($langs->trans('Parameter')).'</td><td>'.dol_escape_htmltag($langs->trans('Value')).'</td></tr>';
 
 	$fontvalue = getDolUserString('THEME_ELDY_FONT_SIZE1', getDolGlobalString('THEME_ELDY_FONT_SIZE1'), $object);
-	print '<tr class="oddeven"><td><label for="THEME_ELDY_FONT_SIZE1">'.dolPrintLabel($langs->trans('FontSize')).'</label></td><td>';
+	print '<tr class="oddeven"><td><label for="THEME_ELDY_FONT_SIZE1">'.dol_escape_htmltag($langs->trans('FontSize')).'</label></td><td>';
 	if ($caneditfield) {
 		print '<input type="text" class="flat" id="THEME_ELDY_FONT_SIZE1" name="THEME_ELDY_FONT_SIZE1" size="4" value="'.dol_escape_htmltag($fontvalue).'">';
 	} else {
-		print dolPrintLabel($fontvalue);
+		print dol_escape_htmltag($fontvalue);
 	}
 	print '</td></tr>';
 
 	foreach ($colorfields as $name => $label) {
 		$colorvalue = getDolUserString($name, getDolGlobalString($name), $object);
-		print '<tr class="oddeven"><td><label for="'.dol_escape_htmltag('colorpicker'.$name).'">'.dolPrintLabel($langs->trans($label)).'</label></td><td>';
+		print '<tr class="oddeven"><td><label for="'.dol_escape_htmltag('colorpicker'.$name).'">'.dol_escape_htmltag($langs->trans($label)).'</label></td><td>';
 		if ($caneditfield) {
 			print $formother->selectColor(skincoloreditorGetColorHex($colorvalue), $name, '', 1);
 		} else {

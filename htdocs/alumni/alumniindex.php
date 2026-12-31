@@ -56,6 +56,7 @@ if (!$res) {
 }
 /**
  * @var Translate $langs
+ * @var User $user
  */
 
 require_once DOL_DOCUMENT_ROOT.'/core/class/html.formfile.class.php';
@@ -71,7 +72,7 @@ $now = dol_now();
 
 // Security check - Protection if external user
 $socid = GETPOST('socid', 'int');
-if (isset($user->socid) && $user->socid > 0) {
+if ($user->socid > 0) {
 	$action = '';
 	$socid = $user->socid;
 }
@@ -107,6 +108,7 @@ print '<div class="fichecenter"><div class="fichethirdleft">';
 
 
 // Draft MyObject
+// @phpstan-ignore if.alwaysTrue (already checked by the security check above)
 if (isModEnabled('alumni')) {
 	$langs->load("orders");
 

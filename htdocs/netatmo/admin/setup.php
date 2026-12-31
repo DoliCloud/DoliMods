@@ -221,9 +221,11 @@ if ($action == 'edit') {
 					print ' - '.$langs->trans("DateCreation").'='.dol_print_date($token_date_last_update, 'dayhour').' - '.$langs->trans("Entity").'='.$token_entity;
 				} else dol_print_error($db);
 				print ':<br>';
+				// @phpstan-ignore argument.type (the PHPDoc of dol_substr() wrongly types $start as string in Dolibarr 18)
 				if (! empty($conf->global->NETATMO_WEB_TOKEN)) print '<div class="quatrevingtpercent" style="max-width: 800px; overflow: scroll; border: 1px solid #aaa;">'.dol_escape_htmltag(dol_substr(getDolGlobalString('NETATMO_WEB_TOKEN'), 0, 6)).'...</div>';
 				print '<br>';
 				print 'Current session token:<br>';
+				// @phpstan-ignore argument.type (the PHPDoc of dol_substr() wrongly types $start as string in Dolibarr 18)
 				if (! empty($_SESSION['netatmo_web_token_'.$conf->entity])) print '<div class="quatrevingtpercent" style="max-width: 800px; overflow: scroll; border: 1px solid #aaa;">'.dol_escape_htmltag(dol_substr($_SESSION['netatmo_web_token_'.$conf->entity], 0, 6)).'...</div>';
 				else print $langs->trans("None");
 				print '<br>';

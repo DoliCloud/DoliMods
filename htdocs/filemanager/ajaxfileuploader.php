@@ -46,6 +46,10 @@ if (! $res && file_exists("../main.inc.php")) $res=@include "../main.inc.php";
 if (! $res && file_exists("../../main.inc.php")) $res=@include "../../main.inc.php";
 if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main.inc.php";
 if (! $res) die("Include of main fails");
+/**
+ * @var User $user
+ * @var DoliDB $db
+ */
 
 include_once DOL_DOCUMENT_ROOT.'/core/lib/json.lib.php';
 include_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';

@@ -1,5 +1,8 @@
 <?php
 include "./pre.inc.php";
+/**
+ * @var DoliDB $db
+ */
 require_once "funcsv2.php";
 
 $tracker_url = $website_url . substr($_SERVER['REQUEST_URI'], 0, -15) . "announce.php";

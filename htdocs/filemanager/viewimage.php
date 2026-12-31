@@ -63,6 +63,9 @@ if (! $res && file_exists("../main.inc.php")) $res=@include "../main.inc.php";
 if (! $res && file_exists("../../main.inc.php")) $res=@include "../../main.inc.php";
 if (! $res && file_exists("../../../main.inc.php")) $res=@include "../../../main.inc.php";
 if (! $res) die("Include of main fails");
+/**
+ * @var Conf $conf
+ */
 
 dol_include_once("/filemanager/class/filemanagerroots.class.php");
 include_once DOL_DOCUMENT_ROOT.'/core/lib/files.lib.php';

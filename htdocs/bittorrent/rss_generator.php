@@ -1,6 +1,9 @@
 <?php
 
 if (!defined('DOL_DOCUMENT_ROOT')) die("This file must be included by another page");
+/**
+ * @var DoliDB $db
+ */
 
 require_once "funcsv2.php";
 

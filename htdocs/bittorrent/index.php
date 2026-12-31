@@ -3,6 +3,7 @@
 include "./pre.inc.php";
 /**
  * @var Translate $langs
+ * @var DoliDB $db
  */
 require_once "funcsv2.php";
 

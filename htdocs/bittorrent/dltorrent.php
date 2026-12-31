@@ -11,6 +11,9 @@ if (! $res && $i > 0 && file_exists(dirname(substr($tmp, 0, ($i+1)))."/master.in
 if (! $res && file_exists("../master.inc.php")) $res=@include "../master.inc.php";
 if (! $res && file_exists("../../master.inc.php")) $res=@include "../../master.inc.php";
 if (! $res) die("Include of master fails");
+/**
+ * @var DoliDB $db
+ */
 
 require_once "config.php";
 

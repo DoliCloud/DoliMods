@@ -4,6 +4,9 @@
 if (!defined('DOL_DOCUMENT_ROOT')) {
 	include "./pre.inc.php";
 }
+/**
+ * @var DoliDB $db
+ */
 
 require_once "funcsv2.php";
 require_once "BDecode.php";
