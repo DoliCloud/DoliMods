@@ -67,14 +67,22 @@ $tmplog = $conf->scanner->dir_temp.'/'.$user->id.'_scantmp.log';
 dol_delete_file($tmplog);
 
 if ($action == 'remove_file') {
-		require_once DOL_DOCUMENT_ROOT."/core/lib/files.lib.php";
+	require_once DOL_DOCUMENT_ROOT."/core/lib/files.lib.php";
 
-		$langs->load("other");
-		$upload_dir = $conf->scanner->dir_temp.'/'.$user->id;
-		$file = $upload_dir . '/' . GETPOST('file');
-		$ret=dol_delete_file($file, 0, 0, 0, $object);
-		if ($ret) setEventMessage($langs->trans("FileWasRemoved", GETPOST('urlfile')));
-	else setEventMessage($langs->trans("ErrorFailToDeleteFile", GETPOST('urlfile')), 'errors');
+	$langs->load("other");
+	$upload_dir = $conf->scanner->dir_temp.'/'.$user->id;
+	$rawfile = (string) GETPOST('file', 'alphanohtml');
+	$filename = dol_sanitizeFileName($rawfile);
+	$realdir = realpath($upload_dir);
+	// Reject any path separator and check the resolved path stays inside the user temp dir
+	$realfile = (($rawfile !== '' && strpos($rawfile, '/') === false && strpos($rawfile, '\\') === false && $filename !== '' && $filename !== '.' && $filename !== '..' && $realdir !== false)) ? realpath($realdir.'/'.$filename) : false;
+	if ($realfile !== false && strpos($realfile, $realdir.DIRECTORY_SEPARATOR) === 0 && dol_is_file($realfile)) {
+		$ret = dol_delete_file($realfile, 0, 0, 0, $object);
+		if ($ret) setEventMessage($langs->trans("FileWasRemoved", $filename));
+		else setEventMessage($langs->trans("ErrorFailToDeleteFile", $filename), 'errors');
+	} else {
+		setEventMessage($langs->trans("ErrorFailToDeleteFile", dol_escape_htmltag($filename)), 'errors');
+	}
 }
 
 
