@@ -1,0 +1,73 @@
+/* Module OpenStreetMap: colored markers and legend of the maps.
+ * Colors come from the classes of the theme for the nature of a third party (prospect-back, customer-back...). */
+
+/* Pin: a rotated square with one sharp corner, split in one part per nature */
+.osm-pin-icon {
+	background: transparent;
+	border: none;
+}
+.osm-pin {
+	position: relative;
+	width: 26px;
+	height: 26px;
+	border-radius: 50% 50% 50% 0;
+	transform: rotate(-45deg);
+	overflow: hidden;
+	display: flex;
+	border: 2px solid #fff;
+	box-sizing: border-box;
+	box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+	/* Shows only when the theme does not define the class of a nature (the parts are then transparent).
+	 * No background on the parts themselves: it would hide the colors of the theme that are not !important. */
+	background-color: #888;
+}
+.osm-pin .osm-pin-part {
+	flex: 1 1 0;
+	margin: 0;
+	padding: 0;
+	border-radius: 0;
+	min-width: 0;
+}
+.osm-pin::after {
+	content: "";
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 8px;
+	height: 8px;
+	margin: -4px 0 0 -4px;
+	border-radius: 50%;
+	background: #fff;
+}
+/* Third party with no nature: the theme color is very light, so a darker border */
+.osm-pin.osm-pin-nonature {
+	border-color: #777;
+}
+.osm-pin.osm-pin-nonature::after {
+	background: #777;
+}
+
+/* Fallback colors (theme Eldy) for themes without these classes; the classes of the theme win (!important) */
+.osm-pin .osm-pin-part.prospect-back {
+	background-color: #a3c0ad;
+}
+.osm-pin .osm-pin-part.customer-back {
+	background-color: #55955d;
+}
+.osm-pin .osm-pin-part.vendor-back {
+	background-color: #499caf;
+}
+
+/* Legend with a checkbox per nature, like the boxes of the card of a third party */
+.osm-legend .spannature {
+	display: inline-block;
+	margin-bottom: 4px;
+}
+.osm-legend .spannature.osm-legend-off {
+	opacity: 0.45;
+}
+.osm-legend .osm-legend-count {
+	margin-left: 4px;
+	font-size: 0.85em;
+}
+

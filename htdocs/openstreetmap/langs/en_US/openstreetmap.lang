@@ -134,3 +134,5 @@ OPENSTREETMAP_CONNECT_TIMEOUT=Timeout to connect to external services
 OPENSTREETMAP_CONNECT_TIMEOUTDesc=Seconds to wait for a connection to Nominatim, Photon, PDOK or Postcode.eu (default 3).
 OPENSTREETMAP_RESPONSE_TIMEOUT=Timeout for the answer of external services
 OPENSTREETMAP_RESPONSE_TIMEOUTDesc=Seconds to wait for a whole answer (default 8). A short value keeps Dolibarr responsive when a service is slow.
+# Colored markers
+OpenStreetMapNoNature=Other
