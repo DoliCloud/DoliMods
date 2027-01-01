@@ -351,6 +351,106 @@ function openstreetmap_geocode($obj)
 }
 
 /**
+ *  Return the address stored with the coordinates: "street|zip|town|country code".
+ *  Same for all pages and languages, so a stored result is always found again.
+ *
+ *  @param		object		$obj		Object with address, zip, town and country_code
+ *  @return		string					Key, at most 255 characters
+ */
+function openstreetmap_address_key($obj)
+{
+	global $mysoc;
+
+	$countrycode = dol_strtoupper(trim((string) (isset($obj->country_code) ? $obj->country_code : '')));
+	if ($countrycode === '' && is_object($mysoc)) {
+		$countrycode = dol_strtoupper(trim((string) $mysoc->country_code));
+	}
+	$parts = array();
+	foreach (array('address', 'zip', 'town') as $field) {
+		$parts[] = trim((string) preg_replace('/\s+/u', ' ', (string) (isset($obj->$field) ? $obj->$field : '')));
+	}
+	$parts[] = $countrycode;
+	return dol_trunc(implode('|', $parts), 255, 'right', 'UTF-8', 1);
+}
+
+/**
+ *  Tell if an address stored by a previous version is the address of the object.
+ *  Previous versions stored the formatted address, with the country name in the language of the user.
+ *
+ *  @param		string		$stored		Stored address
+ *  @param		object		$obj		Object with address, zip, town, country_code
+ *  @return		bool
+ */
+function openstreetmap_address_is_legacy($stored, $obj)
+{
+	if ($stored === '' || strpos($stored, '|') !== false) {
+		return false;	// Empty, or already a key
+	}
+	$base = new stdClass();
+	foreach (array('address', 'zip', 'town') as $field) {
+		$base->$field = isset($obj->$field) ? $obj->$field : '';
+	}
+	$base->country_code = isset($obj->country_code) ? $obj->country_code : '';
+	$base->state = '';
+	$base->state_code = '';
+	$withoutcountry = trim(dol_trunc(dol_format_address($base, 0, ' '), 255, 'right', 'UTF-8', 1));
+	if ($withoutcountry === '') {
+		return false;
+	}
+	if ($stored === $withoutcountry) {
+		return true;
+	}
+	if (strpos($stored, $withoutcountry.' ') !== 0) {
+		return false;
+	}
+	// The rest is the country name in any language, after a state for the countries where addresses show it
+	// @phpstan-ignore argument.type (the PHPDoc of dol_substr() wrongly types $start as string in Dolibarr 18)
+	$rest = dol_strtolower(trim(dol_substr($stored, dol_strlen($withoutcountry))));
+	$countrycode = dol_strtoupper(trim((string) $base->country_code));
+	$withstate = in_array($countrycode, array('AU', 'CA', 'US', 'IN', 'GB', 'ES', 'UK', 'TR', 'CN')) || getDolGlobalString('MAIN_FORCE_STATE_INTO_ADDRESS');
+	foreach (openstreetmap_country_names($countrycode) as $name) {
+		$name = dol_strtolower($name);
+		if ($rest === $name) {
+			return true;
+		}
+		$suffix = ' '.$name;
+		// @phpstan-ignore argument.type (the PHPDoc of dol_substr() wrongly types $start as string in Dolibarr 18)
+		if ($withstate && dol_strlen($rest) > dol_strlen($suffix) && dol_substr($rest, -dol_strlen($suffix)) === $suffix && !preg_match('/\d/', $rest)) {
+			return true;
+		}
+	}
+	return false;
+}
+
+/**
+ *  Return the names of a country in all the languages of Dolibarr
+ *
+ *  @param		string		$countrycode	ISO code of the country (2 letters)
+ *  @return		string[]					Names
+ */
+function openstreetmap_country_names($countrycode)
+{
+	static $cache = array();
+
+	if (!preg_match('/^[A-Z]{2,3}$/', $countrycode)) {
+		return array();
+	}
+	if (isset($cache[$countrycode])) {
+		return $cache[$countrycode];
+	}
+	$names = array();
+	$files = glob(DOL_DOCUMENT_ROOT.'/langs/*/dict.lang');
+	foreach (($files ?: array()) as $file) {
+		$content = @file_get_contents($file);
+		if ($content !== false && preg_match('/^Country'.$countrycode.'\s*=\s*(.+)$/m', $content, $reg)) {
+			$names[trim($reg[1])] = 1;
+		}
+	}
+	$cache[$countrycode] = array_keys($names);
+	return $cache[$countrycode];
+}
+
+/**
  *  Return the coordinates of an object, using the cache table when the address has not changed.
  *
  *  @param		DoliDB		$db				Database handler
@@ -369,6 +469,7 @@ function openstreetmap_get_coordinates($db, $type, $id, $obj, $cached = null, $n
 	if (trim($addresstosearch) == '' || trim($addresstosearch) == trim((string) $obj->country)) {
 		return array('error' => 'NO_ADDRESS', 'label' => 'Address not defined', 'cached' => 0);
 	}
+	$addresskey = openstreetmap_address_key($obj);
 
 	if ($cached === null) {
 		$cached = array();
@@ -381,7 +482,17 @@ function openstreetmap_get_coordinates($db, $type, $id, $obj, $cached = null, $n
 	}
 
 	// Use cache if address has not changed (errors that may be temporary are searched again)
-	if (!empty($cached['rowid']) && $cached['address'] == dol_trunc($addresstosearch, 255, 'right', 'UTF-8', 1)) {
+	if (!empty($cached['rowid']) && $cached['address'] !== $addresskey && openstreetmap_address_is_legacy((string) $cached['address'], $obj)) {
+		// Address stored by a previous version: keep the result, convert the address
+		$sql = "UPDATE ".$db->prefix()."openstreetmap_geo SET address = '".$db->escape($addresskey)."'";
+		$sql .= " WHERE rowid = ".((int) $cached['rowid'])." AND entity = ".((int) $conf->entity);
+		if ($db->query($sql)) {
+			$cached['address'] = $addresskey;
+		} else {
+			dol_syslog("openstreetmap_get_coordinates: failed to convert stored address ".$db->lasterror(), LOG_WARNING);
+		}
+	}
+	if (!empty($cached['rowid']) && $cached['address'] === $addresskey) {
 		if ($cached['result_code'] == 'OK' && $cached['latitude'] !== null && $cached['longitude'] !== null) {
 			return array('lat' => (float) $cached['latitude'], 'lon' => (float) $cached['longitude'], 'cached' => 1);
 		}
@@ -412,7 +523,7 @@ function openstreetmap_get_coordinates($db, $type, $id, $obj, $cached = null, $n
 		$label = 'Located on zip or town only';
 	}
 
-	$sqladdress = "'".$db->escape(dol_trunc($addresstosearch, 255, 'right', 'UTF-8', 1))."'";
+	$sqladdress = "'".$db->escape($addresskey)."'";
 	$sqllat = ($lat === null ? 'NULL' : "'".$db->escape((string) $lat)."'");
 	$sqllon = ($lon === null ? 'NULL' : "'".$db->escape((string) $lon)."'");
 	if (!empty($cached['rowid'])) {
